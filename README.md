@@ -97,4 +97,4 @@ Voir [readme/ROADMAP.md](conformite_maintenance/readme/ROADMAP.md) — en V1 : m
 
 ## Licence
 
-[AGPL-3.0](LICENSE) — © 2026 Commune de Rixensart.
+[AGPL-3.0](LICENSE) — © 2026 Tomacbe.
