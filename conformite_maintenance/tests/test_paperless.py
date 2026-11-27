@@ -290,7 +290,11 @@ class TestPaperlessLists(CmCommon):
             document.element_id = self.element(self.type_equipment)
             document.action_link()
         methods = [call["method"] for call in fake.bulk if call["documents"] == [40]]
-        self.assertEqual(methods, ["modify_custom_fields", "set_document_type", "modify_tags"])
+        self.assertEqual(
+            methods, ["modify_custom_fields", "set_document_type", "set_correspondent", "modify_tags"]
+        )
+        correspondent = next(c for c in fake.bulk if c["method"] == "set_correspondent")
+        self.assertEqual(correspondent["parameters"]["correspondent"], 7, "Extinctor SRL déjà dans Paperless")
         values = next(c for c in fake.bulk if c["method"] == "modify_custom_fields")["parameters"]["add_custom_fields"]
         option_id = next(
             o["id"] for o in element["extra_data"]["select_options"] if o["label"] == "T-EXT · Test extincteurs"
@@ -308,3 +312,38 @@ class TestPaperlessLists(CmCommon):
         )
         self.assertEqual(document._cm_find_building(), self.building)
         self.assertEqual(document._cm_find_type(), self.type_building)
+
+
+@tagged("post_install", "-at_install")
+class TestPaperlessCorrespondents(CmCommon):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        params = cls.env["ir.config_parameter"].sudo()
+        for key, value in {"enabled": "True", "url": "https://paperless.test", "token": "t"}.items():
+            params.set_param("conformite_maintenance.paperless_" + key, value)
+        role = cls.env.ref("conformite_maintenance.partner_role_control_body")
+        cls.pro = cls.env["res.partner"].create(
+            {"name": "Pro Control", "is_company": True, "cm_role_ids": [(4, role.id)]}
+        )
+        cls.extinctor = cls.env["res.partner"].create(
+            {"name": "Extinctor SRL", "is_company": True, "cm_role_ids": [(4, role.id)]}
+        )
+
+    def test_contacts_sent_as_correspondents_and_recognised(self):
+        fake = FakePaperless()
+        with patch(REQUEST, side_effect=fake):
+            message = self.env["cm.paperless"].cm_push_lists()
+        self.assertIn("Correspondants", message)
+        self.assertIn("Pro Control", fake.named["correspondents"].values())
+        self.assertEqual(self.extinctor.cm_paperless_correspondent_id, 7, "Nom existant réutilisé")
+        pro_id = self.pro.cm_paperless_correspondent_id
+        self.assertTrue(pro_id)
+        # Un rapport envoyé par Pro Control : expéditeur et prestataire de l'intervention
+        fake.add(60, "BT", "abc")
+        fake.documents[60]["correspondent"] = pro_id
+        with patch(REQUEST, side_effect=fake):
+            self.env["cm.paperless"]._cm_sync()
+        document = self.env["cm.paperless.document"].search([("paperless_id", "=", 60)])
+        self.assertEqual(document.partner_id, self.pro)
+        self.assertEqual(document.control_id.provider_id, self.pro)

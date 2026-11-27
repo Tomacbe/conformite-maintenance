@@ -4,7 +4,7 @@
     "name": "Conformité et maintenance",
     "summary": "Dossier pompier des bâtiments : équipements, contrôles, interventions, "
     "check-lists, preuves, remarques, intégration Paperless-ngx",
-    "version": "19.0.0.0.11",
+    "version": "19.0.0.0.12",
     "category": "Services/Maintenance",
     "website": "https://github.com/Tomacbe/conformite-maintenance",
     "author": "Commune de Rixensart",

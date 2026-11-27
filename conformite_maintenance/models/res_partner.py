@@ -72,6 +72,13 @@ class ResPartner(models.Model):
         compute="_compute_cm_is_control_body",
         search="_search_cm_is_control_body",
     )
+    cm_paperless_correspondent_id = fields.Integer(
+        string="Correspondant Paperless (n°)",
+        copy=False,
+        index=True,
+        help="Correspondant Paperless lié à ce contact (rempli par « Envoyer les listes à "
+        "Paperless » ou au premier rattachement).",
+    )
     cm_control_count = fields.Integer(
         compute="_compute_cm_control_count", string="Interventions réalisées"
     )

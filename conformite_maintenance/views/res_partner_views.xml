@@ -18,6 +18,8 @@
                 <field name="cm_description" widget="text" groups="conformite_maintenance.group_cm_user"
                        invisible="not cm_role_ids and not cm_description"
                        placeholder="Agréments, domaines contrôlés, zone, n° de marché, personne de contact…"/>
+                <field name="cm_paperless_correspondent_id" readonly="1"
+                       invisible="not cm_paperless_correspondent_id" groups="conformite_maintenance.group_cm_manager"/>
             </xpath>
         </field>
     </record>

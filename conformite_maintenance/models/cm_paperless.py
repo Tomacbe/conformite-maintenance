@@ -137,6 +137,7 @@ class CmPaperless(models.AbstractModel):
             "created_date": (doc.get("created") or "")[:10] or False,
             "document_type_name": self._cm_name("document_types", doc.get("document_type"), cache),
             "correspondent_name": self._cm_name("correspondents", doc.get("correspondent"), cache),
+            "correspondent_paperless_id": doc.get("correspondent") or 0,
             "building_value": field("field_building", "Bâtiment"),
             "element_value": field("field_element", "Élément"),
             "equipment_value": field("field_equipment", "Équipement"),
@@ -357,6 +358,29 @@ class CmPaperless(models.AbstractModel):
         return "updated", len(missing)
 
     @api.model
+    def _cm_correspondent_partners(self):
+        """Contacts Odoo envoyés comme correspondants Paperless : contacts typés (organisme de
+        contrôle, prestataire…), prestataires des interventions et sociétés des contrats."""
+        Partner = self.env["res.partner"]
+        partners = Partner.search([("cm_role_ids", "!=", False)])
+        partners |= self.env["cm.control"].search([("provider_id", "!=", False)]).provider_id
+        partners |= self.env["cm.equipment.document"].search([("partner_id", "!=", False)]).partner_id
+        return partners.commercial_partner_id.filtered("name")
+
+    @api.model
+    def _cm_ensure_correspondent(self, partner):
+        """Correspondant Paperless du contact (créé au besoin) ; le n° est gardé sur le contact."""
+        partner = partner.commercial_partner_id
+        if partner.cm_paperless_correspondent_id:
+            return partner.cm_paperless_correspondent_id, False
+        # « Auto » : Paperless apprend à reconnaître l'expéditeur sur les documents suivants.
+        record, created = self._cm_ensure_named(
+            "correspondents", partner.name, {"matching_algorithm": 6}
+        )
+        partner.sudo().cm_paperless_correspondent_id = record["id"]
+        return record["id"], created
+
+    @api.model
     def _cm_check_manager(self):
         if not self.env.user.has_group("conformite_maintenance.group_cm_manager"):
             raise AccessError(_("Réservé aux responsables de Conformité et maintenance."))
@@ -398,12 +422,14 @@ class CmPaperless(models.AbstractModel):
                 _("Champ « %s » : %s", name, label)
                 + (_(" (%s choix ajoutés)", added) if added else "")
             )
-        providers = self.env["cm.control"].search([("provider_id", "!=", False)]).provider_id
+        partners = self._cm_correspondent_partners()
         new_providers = 0
-        for partner in providers:
-            _record, created = self._cm_ensure_named("correspondents", partner.name)
-            new_providers += int(created)
-        lines.append(_("Prestataires : %(new)s créés sur %(total)s", new=new_providers, total=len(providers)))
+        for partner in partners:
+            new_providers += int(self._cm_ensure_correspondent(partner)[1])
+        lines.append(
+            _("Correspondants (contacts Odoo) : %(new)s créés sur %(total)s",
+              new=new_providers, total=len(partners))
+        )
         return "\n".join(lines)
 
     # ------------------------------------------------------------------
@@ -446,6 +472,9 @@ class CmPaperless(models.AbstractModel):
         doc_type = self._cm_find_named("document_types", type_name)
         if doc_type:
             self._cm_bulk_edit(doc_id, "set_document_type", {"document_type": doc_type["id"]})
+        if control.provider_id:
+            correspondent_id, _created = self._cm_ensure_correspondent(control.provider_id)
+            self._cm_bulk_edit(doc_id, "set_correspondent", {"correspondent": correspondent_id})
         tag = self._cm_find_named("tags", self._cm_param("tag", "Conformité"))
         if tag:
             self._cm_bulk_edit(doc_id, "modify_tags", {"add_tags": [tag["id"]], "remove_tags": []})

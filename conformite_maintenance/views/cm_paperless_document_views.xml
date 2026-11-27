@@ -24,6 +24,7 @@
                 <field name="next_date" optional="hide"/>
                 <field name="building_id" optional="show"/>
                 <field name="equipment_id" optional="show"/>
+                <field name="partner_id" optional="show"/>
                 <field name="element_id" optional="show"/>
                 <field name="element_state" column_invisible="True"/>
                 <field name="element_state_label" string="Statut du contrôle" widget="badge" optional="show"
@@ -85,6 +86,8 @@
                         <group string="Rattachement">
                             <field name="building_id" readonly="state == 'linked'"/>
                             <field name="equipment_id" readonly="state == 'linked'" options="{'no_create': True}"/>
+                            <field name="partner_id" readonly="state == 'linked'"
+                                   placeholder="Contact Odoo de l'expéditeur…"/>
                             <field name="element_id" readonly="state == 'linked'" required="state == 'to_link'"
                                    options="{'no_create': True}"/>
                             <field name="date_value" readonly="state == 'linked'"/>
@@ -191,6 +194,7 @@
             <search>
                 <field name="title"/>
                 <field name="document_type_id"/>
+                <field name="partner_id"/>
                 <field name="building_value"/>
                 <filter name="to_link" string="À rattacher" domain="[('state', 'in', ('pending', 'to_link'))]"/>
                 <filter name="linked" string="Rattachés" domain="[('state', '=', 'linked')]"/>
@@ -204,6 +208,7 @@
                     <filter name="group_date" string="Date de l'intervention" context="{'group_by': 'date_value:day'}"/>
                     <filter name="group_state" string="État" context="{'group_by': 'state'}"/>
                     <filter name="group_doctype" string="Type de document" context="{'group_by': 'document_type_id'}"/>
+                    <filter name="group_partner" string="Expéditeur" context="{'group_by': 'partner_id'}"/>
                 </group>
                 <searchpanel>
                     <field name="state" select="multi" string="État" icon="fa-flag" enable_counters="1"/>

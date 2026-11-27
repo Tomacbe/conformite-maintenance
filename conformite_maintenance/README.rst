@@ -126,13 +126,20 @@ Configuration
 2. Dans Odoo, activer l'intégration, saisir l'adresse de Paperless, le jeton et un secret,
    puis « Envoyer les listes à Paperless » : cela crée le type « Rapport de contrôle »,
    l'étiquette et les champs personnalisés « Bâtiment » et « Élément » (listes alimentées
-   par Odoo), « Équipement » et « Date de prestation ».
+   par Odoo), « Équipement » et « Date de prestation », ainsi que les **correspondants** :
+   les contacts Odoo qui ont un type de contact (organisme de contrôle…), les prestataires
+   des interventions et les sociétés des contrats. Un correspondant de même nom déjà présent
+   dans Paperless est réutilisé ; le lien est gardé sur le contact.
 3. Dans Paperless, créer un workflow « Document ajouté » avec une action Webhook vers
    l'adresse affichée dans les réglages (``/conformite/paperless/webhook``), en-tête
    ``X-Cm-Secret`` = le secret, corps JSON ``{"doc_url": "{doc_url}"}``. Sans webhook, la
    synchronisation passe toutes les 15 minutes.
 4. Le webhook arrive sans session : la base Odoo doit pouvoir être choisie seule (une seule
    base, ou ``dbfilter``). Utiliser HTTPS.
+
+L'expéditeur d'un rapport (correspondant Paperless, ex. l'organisme de contrôle) est reconnu
+comme contact Odoo et devient le prestataire de l'intervention. Choisi à la main dans Odoo,
+il est écrit dans Paperless au rattachement.
 
 Classement automatique d'un document lu dans Paperless :
 

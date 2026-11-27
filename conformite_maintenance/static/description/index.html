@@ -744,7 +744,10 @@ secours… Ils se choisissent sur les fiches de l'app Contacts, avec une descrip
 <li><p>Dans Odoo, activer l'intégration, saisir l'adresse de Paperless, le jeton et un secret,
 puis « Envoyer les listes à Paperless » : cela crée le type « Rapport de contrôle »,
 l'étiquette et les champs personnalisés « Bâtiment » et « Élément » (listes alimentées
-par Odoo), « Équipement » et « Date de prestation ».</p></li>
+par Odoo), « Équipement » et « Date de prestation », ainsi que les <strong>correspondants</strong> :
+les contacts Odoo qui ont un type de contact (organisme de contrôle…), les prestataires
+des interventions et les sociétés des contrats. Un correspondant de même nom déjà présent
+dans Paperless est réutilisé ; le lien est gardé sur le contact.</p></li>
 <li><p>Dans Paperless, créer un workflow « Document ajouté » avec une action Webhook vers
 l'adresse affichée dans les réglages (<span class="docutils literal">/conformite/paperless/webhook</span>), en-tête
 <span class="docutils literal"><span class="pre">X-Cm-Secret</span></span> = le secret, corps JSON <span class="docutils literal">{&quot;doc_url&quot;: <span class="pre">&quot;{doc_url}&quot;}</span></span>. Sans webhook, la
@@ -752,6 +755,9 @@ synchronisation passe toutes les 15 minutes.</p></li>
 <li><p>Le webhook arrive sans session : la base Odoo doit pouvoir être choisie seule (une seule
 base, ou <span class="docutils literal">dbfilter</span>). Utiliser HTTPS.</p></li>
 </ol>
+<p>L'expéditeur d'un rapport (correspondant Paperless, ex. l'organisme de contrôle) est reconnu
+comme contact Odoo et devient le prestataire de l'intervention. Choisi à la main dans Odoo,
+il est écrit dans Paperless au rattachement.</p>
 <p>Classement automatique d'un document lu dans Paperless :</p>
 <ul class="simple">
 <li><p>aucun bâtiment ni équipement reconnu → <strong>Ignoré</strong> (simple document Paperless) ;</p></li>

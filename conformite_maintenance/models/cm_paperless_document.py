@@ -71,6 +71,13 @@ class CmPaperlessDocument(models.Model):
         "cm.paperless.doctype", string="Type de document", index=True, readonly=True
     )
     correspondent_name = fields.Char(string="Correspondant (Paperless)")
+    correspondent_paperless_id = fields.Integer(string="N° correspondant Paperless")
+    partner_id = fields.Many2one(
+        "res.partner",
+        string="Expéditeur (contact Odoo)",
+        help="Société qui a envoyé le rapport (ex. l'organisme de contrôle). Reconnu à partir "
+        "du correspondant Paperless ; devient le prestataire de l'intervention.",
+    )
     building_value = fields.Char(string="Bâtiment (Paperless)")
     element_value = fields.Char(string="Type de contrôle (Paperless « Élément »)")
     equipment_value = fields.Char(string="Équipement (Paperless)")
@@ -242,6 +249,23 @@ class CmPaperlessDocument(models.Model):
                 return types
         return Type
 
+    def _cm_find_partner(self):
+        """Le contact Odoo qui correspond au correspondant Paperless (n° lié, sinon nom)."""
+        Partner = self.env["res.partner"]
+        if self.correspondent_paperless_id:
+            partner = Partner.search(
+                [("cm_paperless_correspondent_id", "=", self.correspondent_paperless_id)], limit=1
+            )
+            if partner:
+                return partner
+        name = (self.correspondent_name or "").strip()
+        if not name:
+            return Partner
+        partners = Partner.search([("name", "=ilike", name), ("is_company", "=", True)]) or Partner.search(
+            [("name", "=ilike", name)]
+        )
+        return partners.commercial_partner_id[:1]
+
     def _cm_find_equipment(self, building):
         Equipment = self.env["maintenance.equipment"]
         domain = [("building_id", "=", building.id)] if building else [("building_id", "!=", False)]
@@ -296,6 +320,8 @@ class CmPaperlessDocument(models.Model):
                 })
                 continue
             values = {"state": "to_link", "building_id": building.id, "equipment_id": equipment.id}
+            if not document.partner_id:
+                values["partner_id"] = document._cm_find_partner().id
             control_type = document._cm_find_type()
             element = document.element_id or document._cm_find_element(building, equipment, control_type)
             values["element_id"] = element.id
@@ -333,9 +359,7 @@ class CmPaperlessDocument(models.Model):
         self.ensure_one()
         if not self.element_id:
             raise UserError(_("Choisissez le contrôle."))
-        partner = self.env["res.partner"]
-        if self.correspondent_name:
-            partner = partner.search([("name", "=ilike", self.correspondent_name)], limit=1)
+        partner = self.partner_id or self._cm_find_partner()
         date = self.date_value or self.created_date or fields.Date.context_today(self)
         control, from_planned = self._cm_find_intervention(date)
         if control and not from_planned:
@@ -386,10 +410,18 @@ class CmPaperlessDocument(models.Model):
             )
         if not control.paperless_document_id:
             control.paperless_document_id = self.paperless_id
+        partner = self.partner_id or self._cm_find_partner()
+        if partner and not control.provider_id:
+            control.provider_id = partner
+        # Retient le lien correspondant Paperless ↔ contact pour les prochains documents.
+        commercial = partner.commercial_partner_id
+        if commercial and self.correspondent_paperless_id and not commercial.cm_paperless_correspondent_id:
+            commercial.sudo().cm_paperless_correspondent_id = self.correspondent_paperless_id
         self._cm_push_result(control)
         self.write({
             "state": "linked",
             "ignore_manual": False,
+            "partner_id": (control.provider_id or partner).id,
             "control_id": control.id,
             "element_id": control.element_id.id,
             "building_id": control.building_id.id,

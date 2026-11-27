@@ -12,7 +12,7 @@ Le module suit les conventions de l'[Odoo Community Association (OCA)](https://o
 
 | Module | Version | Nom | Résumé |
 |---|---|---|---|
-| [conformite_maintenance](conformite_maintenance/) | 19.0.0.0.11 | Conformité et maintenance | Équipements, contrôles, interventions et preuves, remarques à lever, tableau de conformité, dossier pompier PDF, intégration Paperless-ngx |
+| [conformite_maintenance](conformite_maintenance/) | 19.0.0.0.12 | Conformité et maintenance | Équipements, contrôles, interventions et preuves, remarques à lever, tableau de conformité, dossier pompier PDF, intégration Paperless-ngx |
 
 Fonctionne seul (dépend uniquement de `mail` et `maintenance`, Odoo Community). Il est conçu comme un complément de [FACILITY](https://github.com/Tomacbe/facility), le service technique communal : le pont entre les deux (bâtiment ↔ # lieu, remarque → demande de travaux) viendra dans un module séparé.
 
@@ -35,7 +35,7 @@ Fonctionne seul (dépend uniquement de `mail` et `maintenance`, Odoo Community).
 - **Interventions** : prévues, réalisées ou proposées par Paperless ; la preuve (PDF, photo) s'affiche dans la fiche ; « valide jusqu'au » calculé et corrigeable ; l'intervention suivante est prévue automatiquement ; check-lists de points à vérifier.
 - **Remarques à lever** : encodées sur l'intervention ou en lisant le rapport ; prestataire du contrôle repris ; levée avec « ce qui a été fait » et « par qui », tracée dans les discussions ; suivi et rapports PDF par prestataire ou par équipement.
 - **Dossier pompier PDF** : page de garde, sommaire avec numéros de page, puis les rapports fusionnés.
-- **Paperless-ngx** : webhook ou synchronisation ; classement automatique (ignoré / à rattacher / rattaché) selon le bâtiment, l'équipement et le type de contrôle saisis dans Paperless ; plusieurs documents à la même date = une seule intervention ; aperçu et vignettes servis par Odoo (le jeton reste sur le serveur).
+- **Paperless-ngx** : webhook ou synchronisation ; contacts Odoo envoyés comme correspondants, expéditeur du rapport reconnu comme prestataire ; classement automatique (ignoré / à rattacher / rattaché) selon le bâtiment, l'équipement et le type de contrôle saisis dans Paperless ; plusieurs documents à la même date = une seule intervention ; aperçu et vignettes servis par Odoo (le jeton reste sur le serveur).
 - **Recherche par cases à cocher** (bâtiments, types de contrôle, types de document, prestataires) sur les listes.
 - **Contacts** : type de contact (organisme de contrôle, prestataire de maintenance, zone de secours…) et description, dans l'app Contacts d'Odoo.
 

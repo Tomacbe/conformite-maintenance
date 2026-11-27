@@ -50,7 +50,9 @@
                                             string="Envoyer les listes à Paperless" class="btn-link" icon="oi-arrow-right"/>
                                     <div class="text-muted small">Crée ou complète dans Paperless : le type « Rapport de
                                         contrôle », l'étiquette, les champs Bâtiment et Élément (avec la liste des bâtiments
-                                        et des types de contrôle), Équipement, Date de prestation et les prestataires.</div>
+                                        et des types de contrôle), Équipement, Date de prestation, et les correspondants :
+                                        contacts ayant un type de contact (organisme de contrôle…), prestataires des
+                                        interventions et sociétés des contrats. Un correspondant de même nom est réutilisé.</div>
                                 </div>
                                 <button name="action_cm_paperless_sync" type="object" string="Synchroniser maintenant"
                                         class="btn-link" icon="oi-arrow-right"/>
