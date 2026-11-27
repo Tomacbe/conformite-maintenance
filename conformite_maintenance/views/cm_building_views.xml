@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cm_building_view_list" model="ir.ui.view">
+        <field name="name">cm.building.list</field>
+        <field name="model">cm.building</field>
+        <field name="arch" type="xml">
+            <list class="o_cm_view" string="Bâtiments">
+                <field name="name"/>
+                <field name="code" optional="show"/>
+                <field name="address"/>
+                <field name="section" optional="show"/>
+                <field name="profile_id" optional="show"/>
+                <field name="conformity_rate" widget="progressbar"/>
+                <field name="conformity_state" widget="badge"
+                       decoration-success="conformity_state == 'valid'"
+                       decoration-warning="conformity_state in ('soon', 'missing')"
+                       decoration-danger="conformity_state in ('expired', 'ko')"/>
+                <field name="next_due_date"/>
+                <field name="manager_id" widget="many2one_avatar_user" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_building_view_kanban" model="ir.ui.view">
+        <field name="name">cm.building.kanban</field>
+        <field name="model">cm.building</field>
+        <field name="arch" type="xml">
+            <kanban class="o_cm_view" sample="1">
+                <field name="id"/>
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside class="o_kanban_aside_full">
+                            <field name="image_128" widget="image" class="o_kanban_image_fill w-100"
+                                   options="{'placeholder': '/conformite_maintenance/static/src/img/building.svg'}"/>
+                        </aside>
+                        <main class="ms-2 flex-grow-1">
+                        <field name="name" class="fw-bold fs-5"/>
+                        <field name="address" class="text-muted"/>
+                        <div class="d-flex align-items-center gap-2 mt-2">
+                            <field name="conformity_rate" widget="progressbar" class="flex-grow-1"/>
+                        </div>
+                        <footer>
+                            <field name="conformity_state" widget="badge"
+                                   decoration-success="conformity_state == 'valid'"
+                                   decoration-warning="conformity_state in ('soon', 'missing')"
+                                   decoration-danger="conformity_state in ('expired', 'ko')"/>
+                            <field name="next_due_date" class="ms-auto"/>
+                        </footer>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="cm_building_view_form" model="ir.ui.view">
+        <field name="name">cm.building.form</field>
+        <field name="model">cm.building</field>
+        <field name="arch" type="xml">
+            <form class="o_cm_view" string="Bâtiment">
+                <header>
+                    <button name="action_download_fire_file" type="object" string="Télécharger le dossier pompier"
+                            class="btn-primary"/>
+                    <button name="action_generate_elements" type="object" string="Créer les contrôles manquants"
+                            groups="conformite_maintenance.group_cm_manager"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_elements" type="object" class="oe_stat_button" icon="fa-list-ul">
+                            <field name="element_count" widget="statinfo" string="Contrôles"/>
+                        </button>
+                        <button name="action_open_equipments" type="object" class="oe_stat_button" icon="fa-cogs">
+                            <field name="equipment_count" widget="statinfo" string="Équipements"/>
+                        </button>
+                        <button name="action_open_controls" type="object" class="oe_stat_button" icon="fa-check-square-o">
+                            <field name="control_count" widget="statinfo" string="Interventions"/>
+                        </button>
+                        <button name="action_open_remarks" type="object" class="oe_stat_button" icon="fa-exclamation-triangle">
+                            <field name="open_remark_count" widget="statinfo" string="Remarques ouvertes"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archivé" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="image_1920" widget="image" class="oe_avatar"
+                           options="{'preview_image': 'image_128'}"/>
+                    <div class="o_cm_hero">
+                        <div class="o_cm_hero_main">
+                            <div class="oe_title mb-0">
+                                <h1><field name="name" placeholder="ex. Maison communale"/></h1>
+                            </div>
+                            <div class="text-muted">
+                                <field name="address" class="oe_inline" readonly="1"/>
+                                <span invisible="not usage"> · </span><field name="usage" class="oe_inline" readonly="1"/>
+                            </div>
+                            <div class="o_cm_chips">
+                                <span class="o_cm_chip">Gestionnaire : <field name="manager_id" readonly="1" options="{'no_open': True}"/></span>
+                                <span class="o_cm_chip" invisible="not profile_id">Profil : <field name="profile_id" readonly="1" options="{'no_open': True}"/></span>
+                                <span class="o_cm_chip"><field name="equipment_count"/> équipements suivis</span>
+                                <span class="o_cm_chip" invisible="not open_remark_count"><field name="open_remark_count"/> remarques ouvertes</span>
+                            </div>
+                        </div>
+                        <div class="o_cm_rate">
+                            <div class="o_cm_rate_label">Conformité</div>
+                            <div class="o_cm_rate_value"><field name="conformity_rate" class="oe_inline"/> %</div>
+                            <field name="conformity_rate" widget="progressbar" nolabel="1"/>
+                            <div class="o_cm_rate_next" invisible="not next_due_date">
+                                Prochaine échéance : <field name="next_due_date" class="oe_inline" readonly="1"/>
+                            </div>
+                        </div>
+                    </div>
+                    <notebook>
+                        <page string="Contrôles" name="elements">
+                            <field name="element_ids" readonly="1">
+                                <list default_order="sequence" class="o_cm_view"
+                                      decoration-muted="state == 'na'">
+                                    <field name="sequence" column_invisible="True"/>
+                                    <field name="state" column_invisible="True"/>
+                                    <field name="name"/>
+                                    <field name="target_label" string="Équipement / bâtiment"/>
+                                    <field name="last_provider"/>
+                                    <field name="last_control_date" string="Dernière intervention"/>
+                                    <field name="last_result" optional="show"/>
+                                    <field name="valid_until"/>
+                                    <field name="state_label" widget="badge"
+                                           decoration-success="state == 'valid'"
+                                           decoration-warning="state == 'soon'"
+                                           decoration-danger="state in ('expired', 'ko')"
+                                           decoration-muted="state in ('missing', 'na')"/>
+                                    <field name="proof_attachment_id" optional="show"/>
+                                    <field name="open_remark_count" string="Remarques" optional="show"/>
+                                    <button name="action_new_control" type="object" title="Enregistrer une intervention"
+                                            icon="fa-plus-circle" groups="conformite_maintenance.group_cm_agent"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Remarques" name="remarks">
+                            <field name="remark_ids" readonly="1">
+                                <list class="o_cm_view">
+                                    <field name="name"/>
+                                    <field name="control_type_id"/>
+                                    <field name="priority" widget="priority"/>
+                                    <field name="deadline"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Bâtiment" name="building">
+                            <group>
+                                <group string="Identification">
+                                    <field name="code"/>
+                                    <label for="street" string="Adresse"/>
+                                    <div class="o_address_format">
+                                        <field name="street" placeholder="Rue" class="o_address_street"/>
+                                        <field name="zip" placeholder="Code postal" class="o_address_zip"/>
+                                        <field name="city" placeholder="Localité" class="o_address_city"/>
+                                    </div>
+                                    <field name="section"/>
+                                    <field name="usage"/>
+                                </group>
+                                <group string="Suivi">
+                                    <field name="profile_id"/>
+                                    <field name="manager_id" widget="many2one_avatar_user"/>
+                                    <field name="conformity_state" widget="badge"
+                                           decoration-success="conformity_state == 'valid'"
+                                           decoration-warning="conformity_state == 'soon'"
+                                           decoration-danger="conformity_state in ('expired', 'ko')"/>
+                                    <field name="company_id" groups="base.group_multi_company"/>
+                                    <field name="active" invisible="1"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Équipements" name="equipments">
+                            <field name="equipment_ids" context="{'default_building_id': id}">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="category_id"/>
+                                    <field name="cm_quantity"/>
+                                    <field name="serial_no" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                    <field name="message_attachment_count" invisible="1"/>
+                    <widget name="cm_attachment_preview" height="60vh"/>
+                </sheet>
+                <chatter reload_on_attachment="True"/>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_building_view_search" model="ir.ui.view">
+        <field name="name">cm.building.search</field>
+        <field name="model">cm.building</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', '|', ('name', 'ilike', self), ('code', 'ilike', self), ('street', 'ilike', self)]"/>
+                <field name="section"/>
+                <field name="profile_id"/>
+                <filter name="to_handle" string="À traiter" domain="[('conformity_state', 'in', ('expired', 'ko', 'missing'))]"/>
+                <filter name="soon" string="Échéance proche" domain="[('conformity_state', '=', 'soon')]"/>
+                <filter name="compliant" string="Conformes" domain="[('conformity_rate', '=', 100)]"/>
+                <separator/>
+                <filter name="archived" string="Archivés" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_section" string="Section" context="{'group_by': 'section'}"/>
+                    <filter name="group_profile" string="Profil" context="{'group_by': 'profile_id'}"/>
+                    <filter name="group_state" string="État" context="{'group_by': 'conformity_state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="cm_building_action" model="ir.actions.act_window">
+        <field name="name">Bâtiments</field>
+        <field name="res_model">cm.building</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Créer un bâtiment</p>
+            <p>Ou générez tout le patrimoine depuis un fichier Excel : Patrimoine › Générer le patrimoine.</p>
+        </field>
+    </record>
+</odoo>

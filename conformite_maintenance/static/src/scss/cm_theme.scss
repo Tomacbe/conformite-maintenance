@@ -1,0 +1,199 @@
+// Thème FACILITY pour Conformité et maintenance : reprend la maquette validée.
+@font-face {
+    font-family: "Roboto";
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    src: url("/web/static/fonts/google/Roboto/Roboto-Regular.ttf") format("truetype");
+}
+@font-face {
+    font-family: "Roboto";
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+    src: url("/web/static/fonts/google/Roboto/Roboto-Medium.ttf") format("truetype");
+}
+@font-face {
+    font-family: "Roboto";
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+    src: url("/web/static/fonts/google/Roboto/Roboto-Bold.ttf") format("truetype");
+}
+
+$cm-teal: #276577;
+$cm-teal-dark: #123e4a;
+$cm-teal-soft: #e6f0f2;
+$cm-ink: #1f2a30;
+$cm-muted: #4f5b62;
+$cm-line: #dce2e5;
+
+// Couleurs d'état de la maquette (lisibles, différentes aussi en clarté).
+$cm-states: (
+    valid: (#ddf0e4, #14593a),
+    soon: (#fce7c2, #7a4a00),
+    expired: (#f7d4d6, #9b1c23),
+    ko: (#9b1c23, #ffffff),
+    missing: (#ffffff, #4a4f57),
+    na: (#f1f2f4, #6b7079),
+);
+
+.o_cm_view {
+    font-family: Roboto, sans-serif;
+    color: $cm-ink;
+
+    // Badges d'état (widget « badge » avec décorations)
+    .badge.text-bg-success { background-color: #ddf0e4 !important; color: #14593a !important; }
+    .badge.text-bg-warning { background-color: #fce7c2 !important; color: #7a4a00 !important; }
+    .badge.text-bg-danger { background-color: #f7d4d6 !important; color: #9b1c23 !important; }
+    .badge.text-bg-info { background-color: $cm-teal-soft !important; color: $cm-teal-dark !important; }
+    .badge { border-radius: 4px; font-weight: 500; padding: 0.35em 0.6em; }
+
+    .o_list_table thead th { background: #f7f9fa; color: #36444b; font-weight: 500; }
+}
+
+// État calculé affiché comme dans la maquette (OK, J-23, Exp., NC, Manq., n.a.)
+.o_cm_state {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 64px;
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    @each $state, $pair in $cm-states {
+        &.o_cm_state_#{$state} {
+            background: nth($pair, 1);
+            color: nth($pair, 2);
+        }
+    }
+    &.o_cm_state_missing { border: 1px dashed #8a8f98; }
+}
+
+// En-tête de la fiche bâtiment
+.o_cm_hero {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+    align-items: center;
+    background: #f7f9fa;
+    border: 1px solid $cm-line;
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+
+    .o_cm_hero_main { flex: 1 1 380px; }
+    .o_cm_chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+        font-size: 0.85rem;
+    }
+    .o_cm_chip {
+        background: $cm-teal-soft;
+        color: #1d5a6b;
+        border-radius: 12px;
+        padding: 4px 10px;
+        display: inline-flex;
+        gap: 4px;
+        align-items: center;
+    }
+    .o_cm_rate {
+        min-width: 200px;
+        .o_cm_rate_label { font-size: 0.85rem; color: $cm-muted; }
+        .o_cm_rate_value { font-size: 2rem; font-weight: 500; line-height: 1.1; }
+        .o_cm_rate_next { font-size: 0.8rem; color: #7a4a00; margin-top: 4px; }
+    }
+}
+
+// Cartes kanban (remarques, bâtiments)
+.o_cm_view.o_kanban_renderer {
+    background: #f3f5f6;
+    .o_kanban_record { border-radius: 6px; border-color: $cm-line; }
+    .o_kanban_group { background: #e9eef0; border-radius: 6px; }
+}
+.o_cm_tag {
+    display: inline-block;
+    border-radius: 10px;
+    padding: 2px 8px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    background: #f1f2f4;
+    color: #36444b;
+    &.o_cm_tag_major { background: #f7d4d6; color: #9b1c23; }
+    &.o_cm_tag_minor { background: $cm-teal-soft; color: #1d5a6b; }
+}
+.o_cm_late { color: #9b1c23; font-weight: 500; }
+
+// Zone de dépôt du rapport sur le contrôle
+.o_cm_dropzone {
+    border: 2px dashed #8fb3bd;
+    background: #f2f8f9;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+}
+
+// Fenêtre « Enregistrer une prestation et sa preuve »
+.o_cm_prestation {
+    .o_cm_grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 16px;
+        margin-bottom: 8px;
+        @media (max-width: 767px) { grid-template-columns: minmax(0, 1fr); }
+    }
+    .o_cm_gfield {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        > label { font-size: 13px; color: $cm-muted; font-weight: 400; margin: 0; }
+        .o_field_widget { width: 100%; }
+        input, select { min-height: 40px; }
+    }
+    .o_cm_glabel { font-size: 13px; color: $cm-muted; margin-bottom: 6px; }
+    .o_cm_remarks_box {
+        background: #f7f9fa;
+        border: 1px solid #e3e7ea;
+        border-radius: 6px;
+        padding: 12px 14px;
+    }
+}
+
+// Résultat en boutons côte à côte (comme la maquette)
+.o_cm_segmented .o_radio_item,
+.o_cm_segmented .form-check {
+    position: relative;
+    margin: 0 8px 8px 0 !important;
+    padding: 0 !important;
+    input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        inset: 0;
+        margin: 0;
+        cursor: pointer;
+    }
+    label {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 16px;
+        border: 1px solid #b9c3c8;
+        border-radius: 4px;
+        background: #fff;
+        color: $cm-ink;
+        font-size: 14px;
+        cursor: pointer;
+        margin: 0;
+    }
+    input[type="radio"]:checked + label {
+        border: 2px solid $cm-teal;
+        background: $cm-teal-soft;
+        color: $cm-teal-dark;
+        font-weight: 500;
+    }
+    input[type="radio"]:focus-visible + label { outline: 2px solid $cm-teal-dark; outline-offset: 2px; }
+}

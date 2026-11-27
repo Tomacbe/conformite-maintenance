@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="conformite_maintenance.RemarkBoard">
+        <div class="o_action o_cm_page">
+            <main class="o_cm_wrap" t-if="state.data" style="gap: 16px;">
+                <div class="o_cm_head">
+                    <div class="o_cm_head_text">
+                        <h1 class="o_cm_h1">Remarques à lever</h1>
+                        <p class="o_cm_lead">Remarques des rapports de contrôle et de la zone de secours. Une remarque levée
+                            exige une justification (photo, facture, nouveau rapport).</p>
+                    </div>
+                    <label class="o_cm_field">Bâtiment
+                        <select style="min-width: 220px;" t-on-change="(ev) => this.setFilter('building', ev)">
+                            <option value="">Tous les bâtiments</option>
+                            <option t-foreach="state.data.buildings" t-as="b" t-key="b.id" t-att-value="b.id" t-esc="b.name"/>
+                        </select>
+                    </label>
+                    <label class="o_cm_field">Origine
+                        <select t-on-change="(ev) => this.setFilter('origin', ev)">
+                            <option value="">Toutes</option>
+                            <option value="visit">Visite zone de secours</option>
+                            <option value="report">Rapport de contrôle</option>
+                        </select>
+                    </label>
+                    <button type="button" class="o_cm_btn" t-on-click="newRemark">Nouvelle remarque</button>
+                </div>
+
+                <div class="o_cm_board">
+                    <section t-foreach="state.data.columns" t-as="column" t-key="column.key"
+                             t-att-class="'o_cm_col' + (state.overCol === column.key ? ' o_cm_drop' : '')"
+                             t-on-dragover="(ev) => this.onDragOver(column, ev)"
+                             t-on-dragleave="() => this.onDragLeave(column)"
+                             t-on-drop="(ev) => this.onDrop(column, ev)">
+                        <h2><span t-esc="column.title"/><span style="color: #4f5b62;" t-esc="column.cards.length"/></h2>
+                        <article t-foreach="column.cards" t-as="card" t-key="card.id" class="o_cm_rcard"
+                                 draggable="true" t-on-dragstart="(ev) => this.onDragStart(card, ev)"
+                                 t-on-click="() => this.openCard(card)">
+                            <div class="d-flex flex-wrap gap-1">
+                                <span t-att-class="card.major ? 'o_cm_tag o_cm_tag_major' : 'o_cm_tag o_cm_tag_minor'"
+                                      t-esc="card.major ? 'Majeure' : 'Mineure'"/>
+                                <span class="o_cm_tag" t-esc="card.code"/>
+                            </div>
+                            <div class="fw-medium" t-esc="card.name"/>
+                            <a href="#" style="font-size: 13px;" t-on-click.prevent.stop="() => this.openBuilding(card)" t-esc="card.building"/>
+                            <div class="o_cm_small" t-esc="card.source"/>
+                            <div class="d-flex flex-wrap justify-content-between gap-2" style="font-size: 12px;">
+                                <span t-att-class="card.late ? 'o_cm_warn fw-medium' : ''" t-att-style="card.late ? '' : 'color: #36444b;'" t-esc="card.due"/>
+                                <span style="color: #1d5a6b;" t-esc="card.who"/>
+                            </div>
+                        </article>
+                    </section>
+                </div>
+                <p class="o_cm_small m-0" style="font-size: 13px; color: #4f5b62;">Glisser une carte d'une colonne à l'autre.
+                    Passer en « Levée » ouvre une petite fenêtre : justification + pièce jointe, versées dans la discussion.
+                    Chaque remarque dit qui la traite et son coût estimé.</p>
+            </main>
+        </div>
+    </t>
+</templates>

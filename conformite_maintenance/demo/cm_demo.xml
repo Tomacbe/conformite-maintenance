@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="demo_provider_extinctor" model="res.partner">
+        <field name="name">Extinctor SRL</field>
+        <field name="is_company" eval="True"/>
+    </record>
+    <record id="demo_provider_lift" model="res.partner">
+        <field name="name">Lift Service SA</field>
+        <field name="is_company" eval="True"/>
+    </record>
+
+    <record id="demo_building_mc" model="cm.building">
+        <field name="name">Maison communale</field>
+        <field name="code">MC</field>
+        <field name="street">Avenue de Mérode 75</field>
+        <field name="zip">1330</field>
+        <field name="city">Rixensart</field>
+        <field name="section">Rixensart</field>
+        <field name="usage">Administration, accueil du public</field>
+        <field name="profile_id" ref="profile_public"/>
+    </record>
+    <record id="demo_building_school" model="cm.building">
+        <field name="name">École communale de Genval</field>
+        <field name="code">EC-GEN</field>
+        <field name="city">Genval</field>
+        <field name="section">Genval</field>
+        <field name="usage">École</field>
+        <field name="profile_id" ref="profile_school"/>
+    </record>
+    <record id="demo_building_depot" model="cm.building">
+        <field name="name">Dépôt du service travaux</field>
+        <field name="code">DEP</field>
+        <field name="city">Rixensart</field>
+        <field name="usage">Dépôt</field>
+        <field name="profile_id" ref="profile_depot"/>
+    </record>
+
+    <record id="demo_eq_mc_ext" model="maintenance.equipment">
+        <field name="name">Extincteurs</field>
+        <field name="building_id" ref="demo_building_mc"/>
+        <field name="category_id" ref="category_extinguisher"/>
+        <field name="cm_quantity">24</field>
+    </record>
+    <record id="demo_eq_mc_lift" model="maintenance.equipment">
+        <field name="name">Ascenseur A</field>
+        <field name="building_id" ref="demo_building_mc"/>
+        <field name="category_id" ref="category_lift"/>
+    </record>
+    <record id="demo_eq_mc_doors" model="maintenance.equipment">
+        <field name="name">Portes coupe-feu</field>
+        <field name="building_id" ref="demo_building_mc"/>
+        <field name="category_id" ref="category_fire_door"/>
+        <field name="cm_quantity">11</field>
+    </record>
+    <record id="demo_eq_school_ext" model="maintenance.equipment">
+        <field name="name">Extincteurs</field>
+        <field name="building_id" ref="demo_building_school"/>
+        <field name="category_id" ref="category_extinguisher"/>
+        <field name="cm_quantity">18</field>
+    </record>
+    <record id="demo_eq_depot_ext" model="maintenance.equipment">
+        <field name="name">Extincteurs</field>
+        <field name="building_id" ref="demo_building_depot"/>
+        <field name="category_id" ref="category_extinguisher"/>
+        <field name="cm_quantity">6</field>
+    </record>
+
+    <function model="cm.building" name="_cm_load_demo_controls"/>
+</odoo>

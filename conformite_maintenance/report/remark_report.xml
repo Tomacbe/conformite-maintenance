@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Suivi des remarques : cochez les remarques dans une liste, puis Imprimer -->
+    <record id="action_report_remarks_by_inspector" model="ir.actions.report">
+        <field name="name">Remarques par prestataire</field>
+        <field name="model">cm.remark</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">conformite_maintenance.report_remarks_by_inspector</field>
+        <field name="report_file">conformite_maintenance.report_remarks_by_inspector</field>
+        <field name="print_report_name">'Remarques par prestataire'</field>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
+        <field name="binding_model_id" ref="model_cm_remark"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_remarks_by_equipment" model="ir.actions.report">
+        <field name="name">Remarques par équipement</field>
+        <field name="model">cm.remark</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">conformite_maintenance.report_remarks_by_equipment</field>
+        <field name="report_file">conformite_maintenance.report_remarks_by_equipment</field>
+        <field name="print_report_name">'Remarques par équipement'</field>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
+        <field name="binding_model_id" ref="model_cm_remark"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_remarks_table">
+        <table class="table table-sm" style="font-size: 11px;">
+            <thead>
+                <tr>
+                    <th>Bâtiment</th>
+                    <th t-if="show_equipment">Équipement / contrôle</th>
+                    <th t-else="">Contrôle</th>
+                    <th t-if="show_inspector">Prestataire du contrôle</th>
+                    <th>Remarque</th>
+                    <th>Gravité</th>
+                    <th>Contrôle du</th>
+                    <th>À lever pour</th>
+                    <th>État</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr t-foreach="remarks.sorted(lambda r: (r.building_id.name or '', r.deadline or r.create_date.date()))" t-as="remark">
+                    <td t-out="remark.building_id.name"/>
+                    <td t-out="remark.element_id.display_name"/>
+                    <td t-if="show_inspector" t-out="remark.inspector_id.name or ''"/>
+                    <td>
+                        <strong t-out="remark.name"/>
+                        <div t-if="remark.description" style="color: #555;" t-out="remark.description"/>
+                    </td>
+                    <td t-out="'Majeure' if remark.priority == '1' else 'Mineure'"/>
+                    <td t-out="remark.control_date and remark.control_date.strftime('%d/%m/%Y') or ''"/>
+                    <td t-att-style="'color: #b00020; font-weight: bold;' if remark.is_late else ''"
+                        t-out="remark.deadline and remark.deadline.strftime('%d/%m/%Y') or ''"/>
+                    <td><span t-field="remark.state"/></td>
+                </tr>
+            </tbody>
+        </table>
+    </template>
+
+    <template id="report_remarks_grouped">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <h3 t-out="title"/>
+                    <p style="font-size: 11px; color: #555;">
+                        <t t-out="len(docs)"/> remarque(s), dont
+                        <t t-out="len(docs.filtered(lambda r: r.state != 'lifted'))"/> ouverte(s) et
+                        <t t-out="len(docs.filtered('is_late'))"/> en retard.
+                        Édité le <t t-out="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y')"/>.
+                    </p>
+                    <t t-foreach="groups" t-as="group">
+                        <div style="page-break-inside: avoid; margin-top: 16px;">
+                            <h5 style="border-bottom: 1px solid #ccc; padding-bottom: 4px;">
+                                <t t-out="group[0]"/>
+                                <small style="color: #666;"> · <t t-out="len(group[1])"/> remarque(s),
+                                    <t t-out="len(group[1].filtered(lambda r: r.state != 'lifted'))"/> ouverte(s)</small>
+                            </h5>
+                            <div t-if="group[2]" style="font-size: 11px; color: #555; margin-bottom: 4px;" t-out="group[2]"/>
+                            <t t-call="conformite_maintenance.report_remarks_table">
+                                <t t-set="remarks" t-value="group[1]"/>
+                            </t>
+                        </div>
+                    </t>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_remarks_by_inspector">
+        <t t-set="title">Suivi des remarques par prestataire du contrôle</t>
+        <t t-set="show_equipment" t-value="True"/>
+        <t t-set="show_inspector" t-value="False"/>
+        <t t-set="groups" t-value="[(
+            (partner.name if partner else 'Prestataire non renseigné'),
+            remarks,
+            ' · '.join(filter(None, [partner.phone, partner.email])) if partner else '',
+        ) for partner, remarks in sorted(docs.grouped('inspector_id').items(), key=lambda item: item[0].name or 'zzz')]"/>
+        <t t-call="conformite_maintenance.report_remarks_grouped"/>
+    </template>
+
+    <template id="report_remarks_by_equipment">
+        <t t-set="title">Suivi des remarques par équipement</t>
+        <t t-set="show_equipment" t-value="False"/>
+        <t t-set="show_inspector" t-value="True"/>
+        <t t-set="groups" t-value="[(
+            ('%s · %s' % (equipment.name, equipment.building_id.name) if equipment else 'Bâtiment (sans équipement)'),
+            remarks,
+            (equipment.category_id.name or '') if equipment else '',
+        ) for equipment, remarks in sorted(docs.grouped('equipment_id').items(), key=lambda item: (item[0].building_id.name or '', item[0].name or 'zzz'))]"/>
+        <t t-call="conformite_maintenance.report_remarks_grouped"/>
+    </template>
+</odoo>

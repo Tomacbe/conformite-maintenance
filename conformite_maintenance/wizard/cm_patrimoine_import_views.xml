@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cm_patrimoine_import_view_form" model="ir.ui.view">
+        <field name="name">cm.patrimoine.import.form</field>
+        <field name="model">cm.patrimoine.import</field>
+        <field name="arch" type="xml">
+            <form class="o_cm_view" string="Générer le patrimoine">
+                <group invisible="state != 'draft'">
+                    <div colspan="2" class="text-muted">
+                        Une ligne par équipement (ou par bâtiment seul). Colonnes reconnues : Bâtiment, Code
+                        bâtiment, Adresse, Code postal, Localité, Section, Usage, Profil, Équipement, Catégorie,
+                        Quantité, Référence. Un nouvel import met à jour sans créer de doublon.
+                    </div>
+                    <field name="file" filename="filename"/>
+                    <field name="filename" invisible="1"/>
+                    <field name="generate_elements"/>
+                </group>
+                <group invisible="state != 'done'">
+                    <field name="result" nolabel="1" colspan="2"/>
+                </group>
+                <field name="state" invisible="1"/>
+                <footer>
+                    <button name="action_import" type="object" string="Importer" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_template" type="object" string="Télécharger le modèle Excel"
+                            invisible="state != 'draft'"/>
+                    <button name="action_open_buildings" type="object" string="Voir les bâtiments" class="btn-primary"
+                            invisible="state != 'done'"/>
+                    <button special="cancel" string="Fermer"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_patrimoine_import_action" model="ir.actions.act_window">
+        <field name="name">Générer le patrimoine</field>
+        <field name="res_model">cm.patrimoine.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

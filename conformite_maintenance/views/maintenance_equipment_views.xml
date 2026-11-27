@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="maintenance_equipment_view_form_cm" model="ir.ui.view">
+        <field name="name">maintenance.equipment.form.conformite</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="building_id"/>
+                <field name="cm_quantity"/>
+                <field name="cm_contract_id" invisible="not cm_contract_id"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Contrats et documents" name="cm_documents">
+                    <field name="cm_document_ids" context="{'default_equipment_id': id}">
+                        <list decoration-muted="doc_type == 'contract' and not is_active">
+                            <field name="doc_type" widget="badge"
+                                   decoration-info="doc_type == 'contract'"
+                                   decoration-muted="doc_type != 'contract'"/>
+                            <field name="name"/>
+                            <field name="partner_id"/>
+                            <field name="reference" optional="hide"/>
+                            <field name="date_start" optional="show"/>
+                            <field name="date_end"/>
+                            <field name="is_active" widget="boolean"/>
+                            <field name="file_name" column_invisible="True"/>
+                            <field name="file" filename="file_name" widget="binary"/>
+                            <button name="action_open_file" type="object" icon="fa-eye"
+                                    title="Ouvrir la pièce jointe" invisible="not file or not id"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="Contrôles" name="cm_elements" invisible="not building_id">
+                    <field name="cm_element_ids" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="control_type_id" optional="hide"/>
+                            <field name="last_control_date"/>
+                            <field name="valid_until"/>
+                            <field name="state" widget="badge"
+                                   decoration-success="state == 'valid'"
+                                   decoration-warning="state in ('soon', 'missing')"
+                                   decoration-danger="state in ('expired', 'ko')"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="cm_equipment_view_list" model="ir.ui.view">
+        <field name="name">maintenance.equipment.list.conformite</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list class="o_cm_view" string="Équipements">
+                <field name="name"/>
+                <field name="building_id"/>
+                <field name="category_id"/>
+                <field name="cm_quantity"/>
+                <field name="cm_contract_end" optional="show"/>
+                <field name="cm_document_count" optional="show"/>
+                <field name="serial_no" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_equipment_view_search" model="ir.ui.view">
+        <field name="name">maintenance.equipment.search.conformite</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="building_id"/>
+                <field name="category_id"/>
+                <group>
+                    <filter name="group_category" string="Catégorie" context="{'group_by': 'category_id'}"/>
+                    <filter name="group_building" string="Bâtiment" context="{'group_by': 'building_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="cm_equipment_action" model="ir.actions.act_window">
+        <field name="name">Équipements</field>
+        <field name="res_model">maintenance.equipment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('building_id', '!=', False)]</field>
+        <field name="context">{'search_default_group_category': 1}</field>
+        <field name="search_view_id" ref="cm_equipment_view_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('cm_equipment_view_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('maintenance.hr_equipment_view_form')})]"/>
+    </record>
+
+    <record id="cm_equipment_category_action" model="ir.actions.act_window">
+        <field name="name">Catégories d'équipement</field>
+        <field name="res_model">maintenance.equipment.category</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="maintenance_equipment_category_view_form_cm" model="ir.ui.view">
+        <field name="name">maintenance.equipment.category.form.conformite</field>
+        <field name="model">maintenance.equipment.category</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_category_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Conformité">
+                    <field name="cm_control_type_ids" widget="many2many_tags"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

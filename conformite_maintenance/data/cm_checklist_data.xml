@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Check-lists « points à vérifier » d'exemple, à adapter dans Configuration. -->
+    <record id="checklist_fire_doors" model="cm.checklist.template">
+        <field name="name">Portes coupe-feu (contrôle interne)</field>
+        <field name="note">Contrôler chaque porte. Noter le repère de la porte en commentaire en cas de défaut.</field>
+    </record>
+    <record id="checklist_fire_doors_s1" model="cm.checklist.template.line">
+        <field name="template_id" ref="checklist_fire_doors"/>
+        <field name="sequence">1</field>
+        <field name="display_type">line_section</field>
+        <field name="name">Fermeture</field>
+    </record>
+    <record id="checklist_fire_doors_l1" model="cm.checklist.template.line">
+        <field name="template_id" ref="checklist_fire_doors"/>
+        <field name="sequence">2</field>
+        <field name="name">La porte se ferme seule et complètement</field>
+    </record>
+    <record id="checklist_fire_doors_l2" model="cm.checklist.template.line">
+        <field name="template_id" ref="checklist_fire_doors"/>
+        <field name="sequence">3</field>
+        <field name="name">Ferme-porte en bon état, sans fuite d'huile</field>
+    </record>
+    <record id="checklist_fire_doors_l3" model="cm.checklist.template.line">
+        <field name="template_id" ref="checklist_fire_doors"/>
+        <field name="sequence">4</field>
+        <field name="name">Aucune cale ni objet ne bloque la porte ouverte</field>
+    </record>
+    <record id="checklist_fire_doors_s2" model="cm.checklist.template.line">
+        <field name="template_id" ref="checklist_fire_doors"/>
+        <field name="sequence">5</field>
+        <field name="display_type">line_section</field>
+        <field name="name">État</field>
+    </record>
+    <record id="checklist_fire_doors_l4" model="cm.checklist.template.line">
+        <field name="template_id" ref="checklist_fire_doors"/>
+        <field name="sequence">6</field>
+        <field name="name">Joints intumescents présents et intacts</field>
+    </record>
+    <record id="checklist_fire_doors_l5" model="cm.checklist.template.line">
+        <field name="template_id" ref="checklist_fire_doors"/>
+        <field name="sequence">7</field>
+        <field name="name">Plaque d'identification lisible</field>
+        <field name="required" eval="False"/>
+    </record>
+
+    <record id="checklist_evacuation" model="cm.checklist.template">
+        <field name="name">Exercice d'évacuation</field>
+    </record>
+    <record id="checklist_evacuation_l1" model="cm.checklist.template.line">
+        <field name="template_id" ref="checklist_evacuation"/>
+        <field name="sequence">1</field>
+        <field name="name">L'alarme est audible dans tous les locaux</field>
+    </record>
+    <record id="checklist_evacuation_l2" model="cm.checklist.template.line">
+        <field name="template_id" ref="checklist_evacuation"/>
+        <field name="sequence">2</field>
+        <field name="name">Les chemins d'évacuation sont dégagés</field>
+    </record>
+    <record id="checklist_evacuation_l3" model="cm.checklist.template.line">
+        <field name="template_id" ref="checklist_evacuation"/>
+        <field name="sequence">3</field>
+        <field name="name">Tout le monde est au point de rassemblement (durée notée en commentaire)</field>
+    </record>
+    <record id="checklist_evacuation_l4" model="cm.checklist.template.line">
+        <field name="template_id" ref="checklist_evacuation"/>
+        <field name="sequence">4</field>
+        <field name="name">Les équipiers de première intervention ont joué leur rôle</field>
+    </record>
+
+    <record id="checklist_evacuation_plans" model="cm.checklist.template">
+        <field name="name">Plans d'évacuation</field>
+    </record>
+    <record id="checklist_plans_l1" model="cm.checklist.template.line">
+        <field name="template_id" ref="checklist_evacuation_plans"/>
+        <field name="sequence">1</field>
+        <field name="name">Un plan est affiché à chaque étage, près des accès</field>
+    </record>
+    <record id="checklist_plans_l2" model="cm.checklist.template.line">
+        <field name="template_id" ref="checklist_evacuation_plans"/>
+        <field name="sequence">2</field>
+        <field name="name">Le plan correspond à l'aménagement actuel</field>
+    </record>
+    <record id="checklist_plans_l3" model="cm.checklist.template.line">
+        <field name="template_id" ref="checklist_evacuation_plans"/>
+        <field name="sequence">3</field>
+        <field name="name">Les moyens d'extinction et les sorties y figurent</field>
+    </record>
+</odoo>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Arrivée directe sur le tableau de conformité à la connexion (désactivable dans les réglages) -->
+    <data noupdate="1">
+        <record id="param_home_on_login" model="ir.config_parameter">
+            <field name="key">conformite_maintenance.home_on_login</field>
+            <field name="value">True</field>
+        </record>
+    </data>
+    <function model="res.users" name="_cm_init_home_action"/>
+</odoo>

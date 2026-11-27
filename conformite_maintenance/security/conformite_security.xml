@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_groups_privilege_conformite" model="res.groups.privilege">
+        <field name="name">Conformité et maintenance</field>
+        <field name="category_id" ref="base.module_category_services"/>
+    </record>
+
+    <record id="group_cm_user" model="res.groups">
+        <field name="name">Consultation</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="res_groups_privilege_conformite"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Voit les bâtiments, la conformité et télécharge le dossier pompier.</field>
+    </record>
+
+    <record id="group_cm_agent" model="res.groups">
+        <field name="name">Agent</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="res_groups_privilege_conformite"/>
+        <field name="implied_ids" eval="[(4, ref('group_cm_user'))]"/>
+        <field name="comment">Encode les interventions, les preuves et les remarques ; rattache les documents Paperless.</field>
+    </record>
+
+    <record id="group_cm_manager" model="res.groups">
+        <field name="name">Responsable</field>
+        <field name="sequence">30</field>
+        <field name="privilege_id" ref="res_groups_privilege_conformite"/>
+        <field name="implied_ids" eval="[(4, ref('group_cm_agent'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">Gère le patrimoine, le paramétrage des contrôles et des check-lists, les réglages.</field>
+    </record>
+
+    <data noupdate="1">
+        <!-- Les équipements suivis par l'app sont visibles par ses utilisateurs
+             (la règle standard de Maintenance limite aux équipements suivis). -->
+        <record id="rule_cm_equipment" model="ir.rule">
+            <field name="name">Conformité : équipements des bâtiments</field>
+            <field name="model_id" ref="maintenance.model_maintenance_equipment"/>
+            <field name="domain_force">[('building_id', '!=', False)]</field>
+            <field name="groups" eval="[(4, ref('group_cm_user'))]"/>
+        </record>
+
+        <record id="rule_cm_building_company" model="ir.rule">
+            <field name="name">Bâtiments : sociétés autorisées</field>
+            <field name="model_id" ref="model_cm_building"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_cm_element_company" model="ir.rule">
+            <field name="name">Éléments : sociétés autorisées</field>
+            <field name="model_id" ref="model_cm_element"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_cm_control_company" model="ir.rule">
+            <field name="name">Interventions : sociétés autorisées</field>
+            <field name="model_id" ref="model_cm_control"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_cm_remark_company" model="ir.rule">
+            <field name="name">Remarques : sociétés autorisées</field>
+            <field name="model_id" ref="model_cm_remark"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+    </data>
+</odoo>

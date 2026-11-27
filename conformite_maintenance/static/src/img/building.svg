@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Bâtiment">
+  <rect width="240" height="180" fill="#e6edf0"/>
+  <rect x="40" y="168" width="160" height="4" rx="2" fill="#b7c6cd"/>
+  <path d="M60 168V78l60-38 60 38v90z" fill="#c9d6dc"/>
+  <path d="M52 82l68-46 68 46" fill="none" stroke="#2d5f6e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="106" y="124" width="28" height="44" rx="2" fill="#2d5f6e"/>
+  <g fill="#ffffff">
+    <rect x="76" y="94" width="22" height="20" rx="2"/>
+    <rect x="142" y="94" width="22" height="20" rx="2"/>
+    <rect x="76" y="128" width="22" height="20" rx="2"/>
+    <rect x="142" y="128" width="22" height="20" rx="2"/>
+  </g>
+  <circle cx="120" cy="72" r="8" fill="#ffffff"/>
+</svg>

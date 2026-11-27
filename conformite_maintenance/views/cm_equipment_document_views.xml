@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cm_equipment_document_view_list" model="ir.ui.view">
+        <field name="name">cm.equipment.document.list</field>
+        <field name="model">cm.equipment.document</field>
+        <field name="arch" type="xml">
+            <list class="o_cm_view" string="Contrats et documents" decoration-muted="doc_type == 'contract' and not is_active">
+                <field name="doc_type" widget="badge"
+                       decoration-info="doc_type == 'contract'"
+                       decoration-muted="doc_type != 'contract'"/>
+                <field name="name"/>
+                <field name="equipment_id" optional="show"/>
+                <field name="building_id" optional="show"/>
+                <field name="partner_id" optional="show"/>
+                <field name="reference" optional="hide"/>
+                <field name="date_start" optional="show"/>
+                <field name="date_end" optional="show"/>
+                <field name="is_active" optional="show" widget="boolean"/>
+                <field name="file_name" column_invisible="True"/>
+                <field name="file" filename="file_name" widget="binary" optional="show"/>
+                <button name="action_open_file" type="object" icon="fa-eye" title="Ouvrir la pièce jointe"
+                        invisible="not file"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_equipment_document_view_form" model="ir.ui.view">
+        <field name="name">cm.equipment.document.form</field>
+        <field name="model">cm.equipment.document</field>
+        <field name="arch" type="xml">
+            <form class="o_cm_view" string="Contrat ou document">
+                <sheet>
+                    <div class="oe_title">
+                        <field name="doc_type" widget="radio" options="{'horizontal': true}"/>
+                        <h1><field name="name" placeholder="ex. Contrat d'entretien chaudières 2026-2029"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="equipment_id" options="{'no_create': True}"/>
+                            <field name="building_id"/>
+                            <field name="partner_id" string="Prestataire" invisible="doc_type != 'contract'"/>
+                            <field name="partner_id" string="Fabricant / fournisseur" invisible="doc_type == 'contract'"/>
+                            <field name="reference" placeholder="N° de contrat, de marché, modèle…"/>
+                        </group>
+                        <group>
+                            <field name="date_start" invisible="doc_type != 'contract'"/>
+                            <field name="date_end" invisible="doc_type != 'contract'"/>
+                            <field name="is_active" invisible="doc_type != 'contract'"/>
+                            <field name="file_name" invisible="1"/>
+                            <field name="file_is_pdf" invisible="1"/>
+                            <field name="file_is_image" invisible="1"/>
+                            <field name="file" filename="file_name"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Fréquence des visites, contenu du contrat, contact…"/>
+                    <!-- Aperçu de la pièce jointe -->
+                    <field name="file" widget="pdf_viewer" readonly="1" nolabel="1" class="o_cm_doc_pdf"
+                           invisible="not file or not file_is_pdf"/>
+                    <field name="file" widget="image" readonly="1" nolabel="1" class="o_cm_doc_img"
+                           invisible="not file or not file_is_image"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_equipment_document_view_search" model="ir.ui.view">
+        <field name="name">cm.equipment.document.search</field>
+        <field name="model">cm.equipment.document</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="equipment_id"/>
+                <field name="partner_id"/>
+                <field name="reference"/>
+                <filter name="contracts" string="Contrats" domain="[('doc_type', '=', 'contract')]"/>
+                <filter name="active_contracts" string="Contrats en cours" domain="[('is_active', '=', True)]"/>
+                <filter name="technical" string="Documents techniques" domain="[('doc_type', '!=', 'contract')]"/>
+                <separator/>
+                <filter name="date_end" date="date_end" string="Fin de contrat"/>
+                <group>
+                    <filter name="group_type" string="Type" context="{'group_by': 'doc_type'}"/>
+                    <filter name="group_partner" string="Société" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_equipment" string="Équipement" context="{'group_by': 'equipment_id'}"/>
+                </group>
+                <searchpanel>
+                    <field name="doc_type" select="multi" string="Types" icon="fa-file-text-o" enable_counters="1"/>
+                    <field name="building_id" select="multi" string="Bâtiments" icon="fa-building" enable_counters="1"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <record id="cm_equipment_document_action" model="ir.actions.act_window">
+        <field name="name">Contrats et documents</field>
+        <field name="res_model">cm.equipment.document</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun contrat ni document</p>
+            <p>Joignez à chaque équipement son contrat d'entretien, ses fiches techniques, son mode d'emploi…
+                (onglet « Contrats et documents » de l'équipement).</p>
+        </field>
+    </record>
+</odoo>

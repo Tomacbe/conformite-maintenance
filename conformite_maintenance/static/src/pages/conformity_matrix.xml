@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="conformite_maintenance.ConformityMatrix">
+        <div class="o_action o_cm_page">
+            <main class="o_cm_wrap" t-if="state.data">
+                <div class="o_cm_head">
+                    <div class="o_cm_head_text">
+                        <h1 class="o_cm_h1">Conformité des bâtiments</h1>
+                        <p class="o_cm_lead">Une ligne par bâtiment, une colonne par type de contrôle. Une case
+                            regroupe les contrôles du bâtiment et de ses équipements : elle prend l'état du plus mauvais.</p>
+                    </div>
+                    <button type="button" class="o_cm_btn o_cm_btn_outline" t-on-click="exportTable">Exporter le tableau</button>
+                    <button type="button" class="o_cm_btn" t-on-click="newControl">Enregistrer une intervention</button>
+                </div>
+
+                <section class="o_cm_tiles" aria-label="Chiffres clés">
+                    <div t-foreach="tiles" t-as="tile" t-key="tile.label" class="o_cm_tile">
+                        <div class="o_cm_tile_label" t-esc="tile.label"/>
+                        <div t-att-class="'o_cm_tile_value ' + tile.cls" t-esc="tile.value"/>
+                    </div>
+                </section>
+
+                <section class="o_cm_filters" aria-label="Filtres">
+                    <label class="o_cm_field o_cm_grow">Rechercher
+                        <input type="search" placeholder="Bâtiment, adresse…" t-att-value="state.search"
+                               t-on-input="(ev) => this.setField('search', ev)"/>
+                    </label>
+                    <label class="o_cm_field">Section
+                        <select t-on-change="(ev) => this.setField('section', ev)">
+                            <option value="">Toutes</option>
+                            <option t-foreach="state.data.sections" t-as="section" t-key="section"
+                                    t-att-value="section" t-att-selected="state.section === section" t-esc="section"/>
+                        </select>
+                    </label>
+                    <label class="o_cm_field">Statut
+                        <select t-on-change="(ev) => this.setField('filter', ev)">
+                            <option value="all" t-att-selected="state.filter === 'all'">Tous</option>
+                            <option value="todo" t-att-selected="state.filter === 'todo'">À traiter (expiré, manquant)</option>
+                            <option value="soon" t-att-selected="state.filter === 'soon'">Expire dans 60 jours</option>
+                            <option value="compliant" t-att-selected="state.filter === 'compliant'">Conformes</option>
+                        </select>
+                    </label>
+                    <label class="o_cm_field">Document
+                        <select t-on-change="(ev) => this.setField('typeId', ev)">
+                            <option value="">Tous les documents</option>
+                            <option t-foreach="state.data.types" t-as="type" t-key="type.id"
+                                    t-att-value="type.id" t-esc="type.name"/>
+                        </select>
+                    </label>
+                    <div class="o_cm_view_tools">
+                        <button type="button" t-att-class="'o_cm_btn o_cm_btn_outline o_cm_btn_sm' + (state.showColumns ? ' active' : '')"
+                                t-on-click="toggleColumns" t-att-aria-expanded="state.showColumns ? 'true' : 'false'">
+                            <i class="fa fa-columns me-1" aria-hidden="true"/>Colonnes
+                            <t t-if="state.hiddenTypes.length"> (<t t-esc="state.data.types.length - state.hiddenTypes.length"/>/<t t-esc="state.data.types.length"/>)</t>
+                        </button>
+                        <button type="button" t-att-class="'o_cm_btn o_cm_btn_outline o_cm_btn_sm' + (state.compact ? ' active' : '')"
+                                t-on-click="toggleCompact" title="Cases plus étroites pour voir plus de colonnes">
+                            <i class="fa fa-compress me-1" aria-hidden="true"/>Compact
+                        </button>
+                        <button type="button" class="o_cm_btn o_cm_btn_plain o_cm_btn_sm" t-on-click="resetView"
+                                title="Toutes les colonnes, aucun filtre">Réinitialiser</button>
+                    </div>
+                    <div class="o_cm_legend">
+                        <span t-foreach="legend" t-as="item" t-key="item.cls">
+                            <span t-att-class="'o_cm_cell ' + item.cls" t-esc="item.label"/><t t-esc="item.text"/>
+                        </span>
+                    </div>
+                </section>
+
+                <section t-if="state.showColumns" class="o_cm_card o_cm_columns" aria-label="Colonnes affichées">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                        <span class="fw-medium">Types de contrôle affichés (mémorisé pour vous)</span>
+                        <span class="d-flex gap-2">
+                            <button type="button" class="o_cm_btn o_cm_btn_plain o_cm_btn_sm" t-on-click="() => this.showAllTypes(true)">Tout afficher</button>
+                            <button type="button" class="o_cm_btn o_cm_btn_plain o_cm_btn_sm" t-on-click="() => this.showAllTypes(false)">Tout masquer</button>
+                        </span>
+                    </div>
+                    <div class="o_cm_columns_list">
+                        <label t-foreach="state.data.types" t-as="type" t-key="type.id" class="o_cm_check">
+                            <input type="checkbox" t-att-checked="!isHidden(type)" t-on-change="() => this.toggleType(type)"/>
+                            <span class="fw-medium" t-esc="type.code"/> <span class="o_cm_small" t-esc="type.name"/>
+                        </label>
+                    </div>
+                </section>
+
+                <section class="o_cm_card o_cm_card_flush" aria-label="Matrice bâtiments par document">
+                    <div t-if="!state.data.rows.length" class="p-4 text-muted">
+                        <p>Aucun bâtiment pour l'instant.</p>
+                        <p>Créez-en un dans Patrimoine, ou importez tout le patrimoine depuis un fichier Excel
+                            avec « Générer le patrimoine ».</p>
+                    </div>
+                    <div t-else="" class="o_cm_matrix_scroll">
+                    <table t-att-class="'o_cm_tbl o_cm_matrix_tbl' + (state.compact ? ' o_cm_compact' : '')">
+                        <thead>
+                            <tr>
+                                <th scope="col">Bâtiment</th>
+                                <th scope="col" style="width: 90px;">Conformité</th>
+                                <th t-foreach="types" t-as="type" t-key="type.id" scope="col"
+                                    t-att-title="type.name" t-esc="type.code"/>
+                                <th scope="col" style="width: 80px;">Remarques</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="rows" t-as="row" t-key="row.id">
+                                <td>
+                                    <a href="#" class="fw-medium" t-on-click.prevent="() => this.openBuilding(row)" t-esc="row.name"/>
+                                    <div class="o_cm_small" t-esc="row.address"/>
+                                </td>
+                                <td>
+                                    <div class="fw-medium"><t t-esc="row.rate"/> %</div>
+                                    <div class="o_cm_bar"><div t-att-style="'width:' + row.rate + '%'"/></div>
+                                </td>
+                                <td t-foreach="row.shown" t-as="cell" t-key="cell.type_id">
+                                    <button t-if="cell.state !== 'none'" type="button"
+                                            t-att-class="'o_cm_cell ' + stateClass[cell.state]"
+                                            t-att-title="cell.title" t-on-click="() => this.openCell(row, cell)">
+                                        <t t-esc="cell.label"/><sup t-if="cell.count &gt; 1" t-esc="cell.count"/>
+                                    </button>
+                                </td>
+                                <td>
+                                    <span t-att-class="row.remarks ? 'fw-medium o_cm_warn' : 'o_cm_small'"
+                                          t-esc="row.remarks || '–'"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    </div>
+                    <div class="d-flex flex-wrap justify-content-between gap-2 px-3 py-2 o_cm_small">
+                        <span><t t-esc="rows.length"/> bâtiments affichés sur <t t-esc="state.data.building_count"/> · tri : bâtiments à traiter en premier</span>
+                        <span>Survol d'une case : document et validité · clic : ouvre les contrôles · défilement horizontal si beaucoup de colonnes (Maj + molette)</span>
+                    </div>
+                </section>
+
+                <div class="d-flex flex-wrap gap-3">
+                    <section class="o_cm_card" style="flex: 1 1 520px;">
+                        <h2 class="o_cm_h2">Échéances des 60 prochains jours</h2>
+                        <div t-if="!state.data.due.length" class="o_cm_small">Rien à renouveler dans les 60 jours.</div>
+                        <div t-foreach="state.data.due" t-as="item" t-key="item.id"
+                             class="o_cm_list_item d-flex gap-3 align-items-center">
+                            <span t-att-class="'o_cm_cell ' + stateClass[item.state]" style="min-width: 54px;" t-esc="item.label"/>
+                            <div class="flex-grow-1">
+                                <a href="#" class="fw-medium" t-on-click.prevent="() => this.openDue(item)" t-esc="item.doc"/>
+                                <div class="o_cm_small" t-esc="item.building"/>
+                            </div>
+                            <div class="o_cm_small text-end" t-esc="item.info"/>
+                        </div>
+                    </section>
+                    <section class="o_cm_card" style="flex: 1 1 420px;">
+                        <h2 class="o_cm_h2">Interventions à valider (Paperless)</h2>
+                        <div t-if="!state.data.proposed.length" class="o_cm_small">Aucun rapport en attente de validation.</div>
+                        <div t-foreach="state.data.proposed" t-as="item" t-key="item.id"
+                             class="o_cm_list_item d-flex gap-3 align-items-center">
+                            <span class="o_cm_cell o_cm_soon" style="min-width: 70px;">À valider</span>
+                            <div class="flex-grow-1">
+                                <a href="#" class="fw-medium" t-on-click.prevent="() => this.openProposed(item)" t-esc="item.type"/>
+                                <div class="o_cm_small"><t t-esc="item.building"/> · <t t-esc="item.date"/></div>
+                            </div>
+                        </div>
+                        <a t-if="state.data.proposed_count &gt; state.data.proposed.length" href="#" class="o_cm_small"
+                           t-on-click.prevent="openAllProposed">Voir les <t t-esc="state.data.proposed_count"/> interventions à valider</a>
+                    </section>
+                </div>
+            </main>
+        </div>
+    </t>
+</templates>

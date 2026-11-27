@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="conformite_maintenance.Patrimoine">
+        <div class="o_action o_cm_page">
+            <main class="o_cm_wrap" t-if="state.data" style="gap: 16px;">
+                <div class="o_cm_head">
+                    <div class="o_cm_head_text">
+                        <h1 class="o_cm_h1">Patrimoine</h1>
+                        <p class="o_cm_lead"><t t-esc="state.data.building_count"/> bâtiments · <t t-esc="state.data.equipment_count"/>
+                            équipements (app Maintenance d'Odoo). Chaque équipement appartient à une catégorie, qui
+                            détermine ses contrôles.</p>
+                    </div>
+                    <nav class="d-flex" style="border: 1px solid #b9c3c8; border-radius: 4px; overflow: hidden;" aria-label="Vue">
+                        <button type="button" t-att-class="state.view === 'buildings' ? 'o_cm_btn' : 'o_cm_btn o_cm_btn_plain'"
+                                style="border: 0; border-radius: 0;" t-on-click="() => this.setView('buildings')">Bâtiments</button>
+                        <button type="button" t-att-class="state.view === 'equipments' ? 'o_cm_btn' : 'o_cm_btn o_cm_btn_plain'"
+                                style="border: 0; border-radius: 0;" t-on-click="() => this.setView('equipments')">Équipements</button>
+                    </nav>
+                    <button type="button" class="o_cm_btn o_cm_btn_outline" t-on-click="newBuilding">Nouveau bâtiment</button>
+                    <button type="button" class="o_cm_btn" t-on-click="generate">Générer le patrimoine</button>
+                </div>
+
+                <div class="d-flex flex-wrap gap-3 align-items-center">
+                    <div t-if="state.data.orphan_count" class="o_cm_banner" style="flex: 1 1 400px;">
+                        <span class="fw-medium"><t t-esc="state.data.orphan_count"/> équipement(s) sans contrôle</span>
+                        : leur catégorie n'est liée à aucun type de contrôle.
+                        <a href="#" t-on-click.prevent="openOrphans">Les voir</a>
+                    </div>
+                    <label class="o_cm_field ms-auto" style="min-width: 280px;">Rechercher
+                        <input type="search" placeholder="Bâtiment, équipement, catégorie…" t-on-input="onSearch"/>
+                    </label>
+                </div>
+
+                <section class="o_cm_card o_cm_card_flush" t-if="state.view === 'equipments'">
+                    <div t-if="!groups.length" class="p-4 o_cm_small">Aucun équipement. Ajoutez-les depuis un bâtiment ou
+                        générez le patrimoine depuis un fichier Excel.</div>
+                    <table t-else="" class="o_cm_tbl" style="min-width: 860px;">
+                        <thead>
+                            <tr>
+                                <th scope="col">Équipement</th>
+                                <th scope="col">Bâtiment</th>
+                                <th scope="col">Qté</th>
+                                <th scope="col">Contrôles</th>
+                                <th scope="col">Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="groups" t-as="group" t-key="group.id">
+                                <tr class="o_cm_group_row">
+                                    <td colspan="5"><t t-esc="group.title"/>
+                                        <span class="fw-normal" style="color: #36444b;"> · <t t-esc="group.info"/>
+                                            <t t-if="group.types"> · <t t-esc="group.types"/></t></span>
+                                    </td>
+                                </tr>
+                                <tr t-foreach="group.shown" t-as="item" t-key="item.id">
+                                    <td class="o_cm_indent">
+                                        <a href="#" class="fw-medium" style="color: #1f2a30;" t-on-click.prevent="() => this.openEquipment(item)" t-esc="item.name"/>
+                                        <div class="o_cm_small" t-esc="item.reference"/>
+                                    </td>
+                                    <td><a href="#" t-on-click.prevent="() => this.openBuilding(item.building_id, item.building)" t-esc="item.building"/></td>
+                                    <td t-esc="item.quantity"/>
+                                    <td t-esc="item.elements or '–'"/>
+                                    <td><span t-if="item.label" t-att-class="'o_cm_cell o_cm_badge ' + stateClass[item.state]" t-esc="item.label"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </section>
+
+                <section class="o_cm_card o_cm_card_flush" t-if="state.view === 'buildings'">
+                    <table class="o_cm_tbl">
+                        <thead>
+                            <tr>
+                                <th scope="col">Bâtiment</th>
+                                <th scope="col">Profil (documents exigés)</th>
+                                <th scope="col">Équipements</th>
+                                <th scope="col">Conformité</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="buildings" t-as="b" t-key="b.id">
+                                <td>
+                                    <a href="#" class="fw-medium" t-on-click.prevent="() => this.openBuilding(b.id, b.name)" t-esc="b.name"/>
+                                    <div class="o_cm_small" t-esc="b.address"/>
+                                </td>
+                                <td t-esc="b.profile or 'Tous les types'"/>
+                                <td t-esc="b.equipments"/>
+                                <td style="width: 160px;">
+                                    <div class="fw-medium"><t t-esc="b.rate"/> %</div>
+                                    <div class="o_cm_bar" style="margin-left: 0;"><div t-att-style="'width:' + b.rate + '%'"/></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+            </main>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Écrans repris de la maquette -->
+    <record id="cm_matrix_action" model="ir.actions.client">
+        <field name="name">Conformité des bâtiments</field>
+        <field name="tag">cm_conformity_matrix</field>
+    </record>
+    <record id="cm_patrimoine_page_action" model="ir.actions.client">
+        <field name="name">Patrimoine</field>
+        <field name="tag">cm_patrimoine</field>
+    </record>
+    <record id="cm_remark_board_action" model="ir.actions.client">
+        <field name="name">Remarques à lever</field>
+        <field name="tag">cm_remark_board</field>
+    </record>
+    <record id="cm_config_page_action" model="ir.actions.client">
+        <field name="name">Configuration</field>
+        <field name="tag">cm_config_page</field>
+    </record>
+
+    <menuitem id="menu_cm_root" name="Conformité et maintenance" sequence="45"
+              web_icon="conformite_maintenance,static/description/icon.png"
+              action="cm_matrix_action" groups="group_cm_user"/>
+
+    <menuitem id="menu_cm_conformity" name="Conformité" parent="menu_cm_root" sequence="10"/>
+    <menuitem id="menu_cm_matrix" name="Tableau de conformité" parent="menu_cm_conformity"
+              action="cm_matrix_action" sequence="10"/>
+    <menuitem id="menu_cm_due" name="Échéances" parent="menu_cm_conformity"
+              action="cm_element_action_to_handle" sequence="20"/>
+    <menuitem id="menu_cm_elements" name="Contrôles" parent="menu_cm_conformity"
+              action="cm_element_action" sequence="30"/>
+    <menuitem id="menu_cm_controls" name="Interventions" parent="menu_cm_conformity"
+              action="cm_control_action" sequence="40"/>
+    <menuitem id="menu_cm_controls_proposed" name="Interventions à valider" parent="menu_cm_conformity"
+              action="cm_control_action_proposed" sequence="45" groups="group_cm_agent"/>
+
+    <menuitem id="menu_cm_patrimoine" name="Patrimoine" parent="menu_cm_root" sequence="20"/>
+    <menuitem id="menu_cm_patrimoine_page" name="Bâtiments et équipements" parent="menu_cm_patrimoine"
+              action="cm_patrimoine_page_action" sequence="5"/>
+    <menuitem id="menu_cm_buildings" name="Liste des bâtiments" parent="menu_cm_patrimoine"
+              action="cm_building_action" sequence="10"/>
+    <menuitem id="menu_cm_equipments" name="Liste des équipements" parent="menu_cm_patrimoine"
+              action="cm_equipment_action" sequence="20"/>
+    <menuitem id="menu_cm_equipment_documents" name="Contrats et documents" parent="menu_cm_patrimoine"
+              action="cm_equipment_document_action" sequence="25"/>
+    <menuitem id="menu_cm_import" name="Générer le patrimoine" parent="menu_cm_patrimoine"
+              action="cm_patrimoine_import_action" sequence="30" groups="group_cm_manager"/>
+
+    <menuitem id="menu_cm_remarks" name="Remarques" parent="menu_cm_root" sequence="30"/>
+    <menuitem id="menu_cm_remark_board" name="Tableau des remarques" parent="menu_cm_remarks"
+              action="cm_remark_board_action" sequence="10"/>
+    <menuitem id="menu_cm_remark_by_inspector" name="Suivi par prestataire" parent="menu_cm_remarks"
+              action="cm_remark_action_by_inspector" sequence="20"/>
+    <menuitem id="menu_cm_remark_by_equipment" name="Suivi par équipement" parent="menu_cm_remarks"
+              action="cm_remark_action_by_equipment" sequence="30"/>
+
+
+    <menuitem id="menu_cm_paperless_documents" name="Paperless" parent="menu_cm_root"
+              action="cm_paperless_document_action" sequence="40" groups="group_cm_agent"/>
+
+    <menuitem id="menu_cm_config" name="Configuration" parent="menu_cm_root" sequence="90"
+              groups="group_cm_manager"/>
+    <menuitem id="menu_cm_config_page" name="Vue d'ensemble" parent="menu_cm_config"
+              action="cm_config_page_action" sequence="1"/>
+    <menuitem id="menu_cm_settings" name="Réglages" parent="menu_cm_config"
+              action="cm_settings_action" sequence="5" groups="base.group_system"/>
+    <menuitem id="menu_cm_control_types" name="Types de contrôle" parent="menu_cm_config"
+              action="cm_control_type_action" sequence="10"/>
+    <menuitem id="menu_cm_checklists" name="Check-lists (points à vérifier)" parent="menu_cm_config"
+              action="cm_checklist_template_action" sequence="20"/>
+    <menuitem id="menu_cm_profiles" name="Profils de bâtiment (documents exigés)" parent="menu_cm_config"
+              action="cm_building_profile_action" sequence="30"/>
+    <menuitem id="menu_cm_partner_roles" name="Types de contact" parent="menu_cm_config"
+              action="cm_partner_role_action" sequence="35"/>
+    <menuitem id="menu_cm_categories" name="Catégories d'équipement" parent="menu_cm_config"
+              action="cm_equipment_category_action" sequence="40"/>
+</odoo>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="conformite_maintenance.CmAttachmentPreview">
+        <div t-if="state.files.length" class="o_cm_preview">
+            <div class="o_cm_preview_bar">
+                <div class="o_cm_preview_files">
+                    <i class="fa fa-paperclip text-muted me-1" aria-hidden="true"/>
+                    <t t-foreach="state.files" t-as="file" t-key="file.id">
+                        <button type="button" t-att-title="file.name"
+                                t-att-class="'o_cm_preview_file' + (file_index === state.index ? ' active' : '')"
+                                t-on-click="() => this.select(file_index)">
+                            <i t-att-class="'fa me-1 ' + (file.isPaperless ? 'fa-archive' : file.isPdf ? 'fa-file-pdf-o' : 'fa-file-image-o')"
+                               aria-hidden="true"/>
+                            <t t-esc="file.name"/>
+                        </button>
+                    </t>
+                </div>
+                <div class="o_cm_preview_actions">
+                    <button type="button" class="btn btn-sm btn-light" title="Agrandir" t-on-click="openViewer">
+                        <i class="fa fa-expand" aria-hidden="true"/> Agrandir
+                    </button>
+                    <a class="btn btn-sm btn-light" t-att-href="openUrl" target="_blank" title="Ouvrir dans un nouvel onglet">
+                        <i class="fa fa-external-link" aria-hidden="true"/>
+                    </a>
+                    <a class="btn btn-sm btn-light" t-att-href="current.downloadUrl" title="Télécharger">
+                        <i class="fa fa-download" aria-hidden="true"/>
+                    </a>
+                </div>
+            </div>
+            <div class="o_cm_preview_body" t-att-style="'height:' + height">
+                <iframe t-if="current.isPdf" t-key="current.id" t-att-src="current.defaultSource"
+                        class="o_cm_preview_frame" t-att-title="current.name"/>
+                <img t-elif="current.isImage" t-key="current.id" t-att-src="current.defaultSource"
+                     class="o_cm_preview_img" t-att-alt="current.name"/>
+                <iframe t-else="" t-key="current.id" t-att-src="current.defaultSource"
+                        class="o_cm_preview_frame o_cm_preview_text" t-att-title="current.name"/>
+            </div>
+        </div>
+    </t>
+</templates>

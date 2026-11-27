@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="conformite_maintenance.BuildingSheet">
+        <div class="o_action o_cm_page position-relative" t-on-click="closeMenu">
+            <main class="o_cm_wrap" t-if="state.data" style="gap: 16px;">
+                <t t-set="b" t-value="state.data"/>
+
+                <section class="o_cm_card o_cm_sheet_head">
+                    <button type="button" class="o_cm_sheet_photo" t-on-click="editBuilding"
+                            t-att-title="b.has_image ? 'Photo du bâtiment (modifier la fiche pour la changer)' : 'Ajouter une photo : modifier la fiche'">
+                        <img t-att-src="photoUrl" t-att-alt="b.name"/>
+                    </button>
+                    <div class="o_cm_sheet_title">
+                        <h1 class="o_cm_h1" t-esc="b.name"/>
+                        <div class="o_cm_lead">
+                            <t t-esc="b.address"/><t t-if="b.usage"> · <t t-esc="b.usage"/></t>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 mt-2">
+                            <span class="o_cm_chip" t-if="b.manager">Gestionnaire : <t t-esc="b.manager"/></span>
+                            <span class="o_cm_chip"><t t-esc="b.equipment_count"/> équipements suivis</span>
+                            <span class="o_cm_chip" t-if="b.profile">Profil : <t t-esc="b.profile"/></span>
+                        </div>
+                    </div>
+                    <div style="min-width: 180px;">
+                        <div class="o_cm_small" style="font-size: 13px;">Conformité</div>
+                        <div class="o_cm_rate_value"><t t-esc="b.rate"/> %</div>
+                        <div class="o_cm_bar" style="height: 6px; margin: 4px 0 0;">
+                            <div t-att-style="'height: 6px; width:' + b.rate + '%'"/>
+                        </div>
+                        <div class="o_cm_small mt-1" style="color: #7a4a00;" t-esc="b.soon_note"/>
+                    </div>
+                    <div class="o_cm_actions">
+                        <button type="button" class="o_cm_btn" t-on-click="downloadFireFile">Télécharger le dossier pompier</button>
+                        <button type="button" class="o_cm_btn o_cm_btn_outline" t-on-click="() => this.newControl(false)">Enregistrer une intervention</button>
+                        <button type="button" class="o_cm_btn o_cm_btn_plain o_cm_btn_sm" t-on-click="editBuilding">Modifier la fiche</button>
+                    </div>
+                </section>
+
+                <nav class="o_cm_tabs" aria-label="Onglets de la fiche">
+                    <button type="button" t-att-class="state.tab === 'elements' ? 'active' : ''"
+                            t-on-click="() => this.setTab('elements')">Contrôles (<t t-esc="b.counts.elements"/>)</button>
+                    <button type="button" t-att-class="state.tab === 'equipments' ? 'active' : ''"
+                            t-on-click="() => this.setTab('equipments')">Équipements (<t t-esc="b.counts.equipments"/>)</button>
+                    <button type="button" t-att-class="state.tab === 'remarks' ? 'active' : ''"
+                            t-on-click="() => this.setTab('remarks')">Remarques (<t t-esc="b.counts.remarks"/>)</button>
+                    <button t-if="b.paperless" type="button" t-att-class="state.tab === 'paperless' ? 'active' : ''"
+                            t-on-click="() => this.setTab('paperless')">Paperless (<t t-esc="b.counts.paperless"/>)</button>
+                    <button type="button" t-on-click="openHistory">Historique des interventions</button>
+                    <button type="button" t-on-click="editBuilding">Discussion et pièces jointes</button>
+                </nav>
+
+                <div class="o_cm_split">
+                    <section class="o_cm_main o_cm_card o_cm_card_flush">
+                        <!-- Contrôles -->
+                        <table t-if="state.tab === 'elements'" class="o_cm_tbl" style="min-width: 900px;">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Contrôle</th>
+                                    <th scope="col">Équipement</th>
+                                    <th scope="col">Intervenant</th>
+                                    <th scope="col">Dernière intervention</th>
+                                    <th scope="col">Valide jusqu'au</th>
+                                    <th scope="col">Statut</th>
+                                    <th scope="col">Preuve</th>
+                                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="b.rows" t-as="row" t-key="row.id">
+                                    <td>
+                                        <a href="#" class="fw-medium" t-on-click.prevent="() => this.openElement(row)" t-esc="row.name"/>
+                                        <div class="o_cm_small" t-if="row.name !== row.type" t-esc="row.type"/>
+                                        <div class="o_cm_small">Périodicité <t t-esc="row.periodicity"/></div>
+                                    </td>
+                                    <td>
+                                        <div t-esc="row.target"/>
+                                        <div class="o_cm_small" t-if="row.quantity"><t t-esc="row.quantity"/> unités</div>
+                                    </td>
+                                    <td>
+                                        <div t-esc="row.provider or '–'"/>
+                                        <div class="o_cm_small" t-esc="row.performed_by"/>
+                                    </td>
+                                    <td>
+                                        <div t-esc="row.date or '–'"/>
+                                        <div t-att-class="row.result_warn ? 'o_cm_small o_cm_warn' : 'o_cm_small'">
+                                            <t t-esc="row.result"/><t t-if="row.remarks"> · <t t-esc="row.remarks"/> remarque(s) ouverte(s)</t>
+                                        </div>
+                                    </td>
+                                    <td t-esc="row.valid_until or '–'"/>
+                                    <td>
+                                        <button type="button"
+                                                t-att-class="'o_cm_cell o_cm_badge ' + stateClass[row.state] + (row.manual ? ' o_cm_manual' : '')"
+                                                t-att-title="row.manual ? 'Statut forcé : ' + (row.manual_note or 'sans raison') : 'Changer le statut'"
+                                                t-on-click.stop="(ev) => this.toggleMenu(row, ev)">
+                                            <t t-esc="row.label"/>
+                                        </button>
+                                        <div class="o_cm_small mt-1" t-esc="row.next"/>
+                                    </td>
+                                    <td>
+                                        <button t-if="row.proof" type="button" class="o_cm_proof_btn"
+                                                t-att-title="'Aperçu : ' + row.proof.name" t-on-click.stop="() => this.openProof(row)">
+                                            <i t-att-class="'fa ' + (row.proof.paperless_id ? 'fa-archive' : 'fa-eye')" aria-hidden="true"/>
+                                            <span t-esc="row.proof.name"/>
+                                        </button>
+                                        <span t-else="" class="o_cm_small">–</span>
+                                    </td>
+                                    <td>
+                                        <button type="button" class="o_cm_btn o_cm_btn_outline o_cm_btn_sm"
+                                                title="Enregistrer une intervention" t-on-click="() => this.newControl(row.id)">+</button>
+                                        <button t-if="b.can_delete" type="button" class="o_cm_btn o_cm_btn_plain o_cm_btn_sm ms-1"
+                                                title="Supprimer ce contrôle (erreur)" t-on-click.stop="() => this.deleteElement(row)">
+                                            <i class="fa fa-trash-o" aria-hidden="true"/>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Équipements -->
+                        <t t-if="state.tab === 'equipments'">
+                            <table class="o_cm_tbl">
+                                <thead>
+                                    <tr><th scope="col">Équipement</th><th scope="col">Catégorie</th><th scope="col">Qté</th><th scope="col">Contrôles</th><th scope="col">Contrat</th><th scope="col">Référence</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="b.equipments" t-as="eq" t-key="eq.id">
+                                        <td><a href="#" t-on-click.prevent="() => this.openEquipment(eq)" t-esc="eq.name"/></td>
+                                        <td t-esc="eq.category"/>
+                                        <td t-esc="eq.quantity"/>
+                                        <td>
+                                            <span t-if="!eq.controls.length" class="o_cm_small">Aucun contrôle</span>
+                                            <div t-foreach="eq.controls" t-as="ctl" t-key="ctl.id" class="d-flex align-items-center gap-2 mb-1">
+                                                <span t-att-class="'o_cm_cell o_cm_badge ' + stateClass[ctl.state]" t-esc="ctl.label"/>
+                                                <a href="#" t-on-click.prevent="() => this.openElement(ctl)" t-esc="ctl.type"/>
+                                                <span class="o_cm_small" t-if="ctl.valid_until">jusqu'au <t t-esc="ctl.valid_until"/></span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div t-if="eq.contract" t-esc="eq.contract"/>
+                                            <div class="o_cm_small" t-if="eq.contract_end">jusqu'au <t t-esc="eq.contract_end"/></div>
+                                            <div class="o_cm_small" t-if="!eq.contract">–</div>
+                                            <div class="o_cm_small" t-if="eq.documents"><i class="fa fa-paperclip" aria-hidden="true"/> <t t-esc="eq.documents"/> document(s)</div>
+                                        </td>
+                                        <td class="o_cm_small" t-esc="eq.reference"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="p-3"><button type="button" class="o_cm_btn o_cm_btn_outline o_cm_btn_sm" t-on-click="newEquipment">Ajouter un équipement</button></div>
+                        </t>
+
+                        <!-- Documents Paperless du bâtiment -->
+                        <t t-if="state.tab === 'paperless'">
+                            <table class="o_cm_tbl">
+                                <thead>
+                                    <tr><th scope="col">Document</th><th scope="col">Type</th><th scope="col">Date</th>
+                                        <th scope="col">Contrôle</th><th scope="col">Intervention</th><th scope="col">État</th>
+                                        <th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-if="!b.paperless.length"><td colspan="7" class="o_cm_small">Aucun document Paperless pour ce bâtiment.</td></tr>
+                                    <tr t-foreach="b.paperless" t-as="doc" t-key="doc.id">
+                                        <td>
+                                            <button type="button" class="o_cm_proof_btn" title="Aperçu" t-on-click="() => this.previewPaperless(doc)">
+                                                <i class="fa fa-eye" aria-hidden="true"/><span t-esc="doc.title"/>
+                                            </button>
+                                        </td>
+                                        <td class="o_cm_small" t-esc="doc.type"/>
+                                        <td t-esc="doc.date or '–'"/>
+                                        <td>
+                                            <div t-if="doc.element" class="d-flex align-items-center gap-2">
+                                                <span t-att-class="'o_cm_cell o_cm_badge ' + stateClass[doc.element_state]" t-esc="doc.element_label"/>
+                                                <span t-esc="doc.element"/>
+                                            </div>
+                                            <span t-else="" class="o_cm_small">À choisir</span>
+                                        </td>
+                                        <td>
+                                            <span t-esc="doc.control or '–'"/>
+                                            <div t-if="doc.existing" class="o_cm_small">existe déjà à cette date</div>
+                                        </td>
+                                        <td><span t-att-class="'o_cm_tag' + (doc.state === 'linked' ? '' : ' o_cm_tag_minor')" t-esc="doc.state_label"/></td>
+                                        <td class="text-nowrap">
+                                            <button type="button" class="o_cm_btn o_cm_btn_outline o_cm_btn_sm"
+                                                    t-on-click="() => this.openPaperless(doc)"
+                                                    t-esc="doc.state === 'linked' ? 'Ouvrir' : 'Rattacher'"/>
+                                            <button t-if="doc.state !== 'linked'" type="button" class="o_cm_btn o_cm_btn_plain o_cm_btn_sm ms-1"
+                                                    title="Ignorer (non avenu)" t-on-click="() => this.ignorePaperless(doc)">
+                                                <i class="fa fa-ban" aria-hidden="true"/>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+
+                        <!-- Remarques -->
+                        <table t-if="state.tab === 'remarks'" class="o_cm_tbl">
+                            <thead>
+                                <tr><th scope="col">Remarque</th><th scope="col">Élément</th><th scope="col">Traitée par</th><th scope="col">À lever pour</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr t-if="!b.remarks.length"><td colspan="4" class="o_cm_small">Aucune remarque ouverte.</td></tr>
+                                <tr t-foreach="b.remarks" t-as="remark" t-key="remark.id">
+                                    <td>
+                                        <span t-att-class="remark.major ? 'o_cm_tag o_cm_tag_major me-2' : 'o_cm_tag o_cm_tag_minor me-2'"
+                                              t-esc="remark.major ? 'Majeure' : 'Mineure'"/>
+                                        <a href="#" t-on-click.prevent="() => this.openRemark(remark)" t-esc="remark.name"/>
+                                    </td>
+                                    <td t-esc="remark.type"/>
+                                    <td t-esc="remark.handled"/>
+                                    <td t-att-class="remark.late ? 'o_cm_warn fw-medium' : ''" t-esc="remark.deadline or '–'"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </section>
+
+                    <aside class="o_cm_side">
+                        <section class="o_cm_card">
+                            <h2 class="o_cm_h2" style="font-size: 16px; margin-bottom: 8px;">Remarques ouvertes (<t t-esc="b.remarks.length"/>)</h2>
+                            <div t-if="!b.remarks.length" class="o_cm_small">Aucune remarque ouverte.</div>
+                            <div t-foreach="b.remarks.slice(0, 3)" t-as="remark" t-key="remark.id" class="o_cm_list_item">
+                                <a href="#" class="fw-medium" style="color: #1f2a30;" t-on-click.prevent="() => this.openRemark(remark)" t-esc="remark.name"/>
+                                <div class="o_cm_small mt-1">
+                                    <t t-esc="remark.type"/><t t-if="remark.source"> · <t t-esc="remark.source"/></t>
+                                    <t t-if="remark.deadline"> · à lever pour le <t t-esc="remark.deadline"/></t>
+                                </div>
+                                <div class="mt-2" t-if="remark.handled">
+                                    <span class="o_cm_chip" style="font-size: 12px; padding: 2px 8px;">
+                                        <t t-esc="remark.handled"/><t t-if="remark.cost"> · <t t-esc="remark.cost"/> € estimé</t>
+                                    </span>
+                                </div>
+                            </div>
+                            <a href="#" class="o_cm_small" style="font-size: 13px;" t-on-click.prevent="allRemarks">Toutes les remarques du bâtiment</a>
+                        </section>
+                        <section class="o_cm_card">
+                            <h2 class="o_cm_h2" style="font-size: 16px; margin-bottom: 8px;">Prochaines interventions</h2>
+                            <div t-if="!b.planned.length" class="o_cm_small">Aucune intervention prévue.</div>
+                            <a t-foreach="b.planned" t-as="item" t-key="item.id" href="#"
+                               class="o_cm_list_item d-block" style="color: #1f2a30;"
+                               t-on-click.prevent="() => this.openPlanned(item)">
+                                <span class="fw-medium" t-esc="item.date"/> · <t t-esc="item.type"/>
+                                <div class="o_cm_small">
+                                    <t t-esc="item.target"/><t t-if="item.proposed"> · à valider (Paperless)</t>
+                                </div>
+                            </a>
+                        </section>
+                        <section class="o_cm_card" t-if="b.not_applicable.length">
+                            <h2 class="o_cm_h2" style="font-size: 16px; margin-bottom: 8px;">Non applicable</h2>
+                            <div t-foreach="b.not_applicable" t-as="item" t-key="item.id" class="mb-2" style="font-size: 14px;">
+                                <a href="#" t-on-click.prevent="() => this.openElement(item)" t-esc="item.type"/> : <t t-esc="item.reason"/>
+                            </div>
+                            <div class="o_cm_small">Justification obligatoire, reprise dans le dossier pompier.</div>
+                        </section>
+                    </aside>
+                </div>
+            </main>
+            <div t-elif="state.data === false" class="o_cm_wrap"><p>Ce bâtiment n'existe plus.</p></div>
+
+            <div t-if="state.menuFor" class="o_cm_state_menu" role="menu"
+                 t-att-style="'top:' + state.menuTop + 'px; left:' + state.menuLeft + 'px;'">
+                <div class="o_cm_small px-2 pb-1">Statut du contrôle</div>
+                <button t-foreach="stateChoices" t-as="choice" t-key="choice.key" type="button" role="menuitem"
+                        t-on-click="() => this.setState(choice)">
+                    <span t-att-class="'o_cm_cell ' + choice.cls" t-esc="choice.label"/><t t-esc="choice.text"/>
+                </button>
+            </div>
+        </div>
+    </t>
+</templates>

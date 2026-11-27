@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.conformite</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="40"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Conformité et maintenance" string="Conformité et maintenance"
+                     name="conformite_maintenance" groups="conformite_maintenance.group_cm_manager">
+                    <block title="Accueil" name="cm_home">
+                        <setting string="Arriver sur Conformité et maintenance"
+                                 help="Après connexion, les utilisateurs de l'app ouvrent directement le tableau de conformité.">
+                            <field name="cm_home_on_login"/>
+                            <div class="mt-2" invisible="not cm_home_on_login">
+                                <button name="action_cm_home_apply_all" type="object"
+                                        string="Appliquer aussi à ceux qui ont une autre page d'accueil"
+                                        class="btn-link" icon="oi-arrow-right"/>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Paperless-ngx" name="cm_paperless">
+                        <setting string="Intégration Paperless-ngx"
+                                 help="Les rapports classés dans Paperless deviennent des interventions à valider.">
+                            <field name="cm_paperless_enabled"/>
+                            <div class="content-group mt-2" invisible="not cm_paperless_enabled">
+                                <div class="row mt-1">
+                                    <label for="cm_paperless_url" class="col-lg-4 o_light_label"/>
+                                    <field name="cm_paperless_url" placeholder="https://paperless.exemple.be"/>
+                                </div>
+                                <div class="row mt-1">
+                                    <label for="cm_paperless_token" class="col-lg-4 o_light_label"/>
+                                    <field name="cm_paperless_token" password="True"/>
+                                </div>
+                                <div class="row mt-1">
+                                    <label for="cm_paperless_document_types" class="col-lg-4 o_light_label"/>
+                                    <field name="cm_paperless_document_types"/>
+                                </div>
+                                <div class="row mt-1">
+                                    <label for="cm_paperless_tag" class="col-lg-4 o_light_label"/>
+                                    <field name="cm_paperless_tag"/>
+                                </div>
+                                <div class="row mt-1">
+                                    <label for="cm_paperless_write_back" class="col-lg-4 o_light_label"/>
+                                    <field name="cm_paperless_write_back" widget="radio" options="{'horizontal': true}"/>
+                                </div>
+                                <div class="mt-2">
+                                    <button name="action_cm_paperless_push_lists" type="object"
+                                            string="Envoyer les listes à Paperless" class="btn-link" icon="oi-arrow-right"/>
+                                    <div class="text-muted small">Crée ou complète dans Paperless : le type « Rapport de
+                                        contrôle », l'étiquette, les champs Bâtiment et Élément (avec la liste des bâtiments
+                                        et des types de contrôle), Équipement, Date de prestation et les prestataires.</div>
+                                </div>
+                                <button name="action_cm_paperless_sync" type="object" string="Synchroniser maintenant"
+                                        class="btn-link" icon="oi-arrow-right"/>
+                            </div>
+                        </setting>
+                        <setting string="Webhook" invisible="not cm_paperless_enabled"
+                                 help="Dans Paperless : workflow « document ajouté » → action Webhook vers cette adresse, en-tête X-Cm-Secret.">
+                            <div class="content-group">
+                                <div class="row mt-1">
+                                    <label for="cm_webhook_url" class="col-lg-4 o_light_label"/>
+                                    <field name="cm_webhook_url" readonly="1"/>
+                                </div>
+                                <div class="row mt-1">
+                                    <label for="cm_paperless_webhook_secret" class="col-lg-4 o_light_label"/>
+                                    <field name="cm_paperless_webhook_secret" password="True"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="Champs personnalisés Paperless" invisible="not cm_paperless_enabled"
+                                 help="Noms des champs personnalisés lus pour rattacher un rapport.">
+                            <div class="content-group">
+                                <div class="row mt-1">
+                                    <label for="cm_paperless_field_building" class="col-lg-4 o_light_label"/>
+                                    <field name="cm_paperless_field_building"/>
+                                </div>
+                                <div class="row mt-1">
+                                    <label for="cm_paperless_field_element" class="col-lg-4 o_light_label"/>
+                                    <field name="cm_paperless_field_element"/>
+                                </div>
+                                <div class="row mt-1">
+                                    <label for="cm_paperless_field_equipment" class="col-lg-4 o_light_label"/>
+                                    <field name="cm_paperless_field_equipment"/>
+                                </div>
+                                <div class="row mt-1">
+                                    <label for="cm_paperless_field_date" class="col-lg-4 o_light_label"/>
+                                    <field name="cm_paperless_field_date"/>
+                                </div>
+                                <div class="row mt-1">
+                                    <label for="cm_paperless_field_valid_until" class="col-lg-4 o_light_label"/>
+                                    <field name="cm_paperless_field_valid_until"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="cm_settings_action" model="ir.actions.act_window">
+        <field name="name">Réglages</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'conformite_maintenance', 'bin_size': False}</field>
+    </record>
+</odoo>

@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cm_element_view_list" model="ir.ui.view">
+        <field name="name">cm.element.list</field>
+        <field name="model">cm.element</field>
+        <field name="arch" type="xml">
+            <list class="o_cm_view" string="Contrôles" decoration-muted="state == 'na'">
+                <field name="state" column_invisible="True"/>
+                <field name="building_id"/>
+                <field name="name"/>
+                <field name="type_name" optional="hide"/>
+                <field name="target_label" string="Équipement / bâtiment"/>
+                <field name="last_provider" optional="show"/>
+                <field name="last_control_date" string="Dernière intervention"/>
+                <field name="last_result" optional="show"/>
+                <field name="valid_until"/>
+                <field name="state_label" widget="badge"
+                       decoration-success="state == 'valid'"
+                       decoration-warning="state == 'soon'"
+                       decoration-danger="state in ('expired', 'ko')"
+                       decoration-muted="state in ('missing', 'na')"/>
+                <field name="proof_attachment_id" optional="show"/>
+                <field name="open_remark_count" string="Remarques" optional="show"/>
+                <field name="activity_ids" widget="list_activity" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_element_view_form" model="ir.ui.view">
+        <field name="name">cm.element.form</field>
+        <field name="model">cm.element</field>
+        <field name="arch" type="xml">
+            <form class="o_cm_view" string="Contrôle">
+                <header>
+                    <button name="action_new_control" type="object" string="Nouvelle intervention" class="btn-primary"
+                            groups="conformite_maintenance.group_cm_agent" invisible="not_applicable"/>
+                    <field name="state" widget="statusbar" statusbar_visible="missing,valid,soon,expired"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_controls" type="object" class="oe_stat_button" icon="fa-check-square-o"
+                                string="Interventions"/>
+                    </div>
+                    <field name="cm_can_delete" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name" string="Contrôle"/>
+                        <h1>
+                            <field name="name" placeholder="ex. Entretien chaudière · Chaudière Remeha"
+                                   readonly="not cm_can_delete"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Quoi et où">
+                            <field name="control_type_id" readonly="id"/>
+                            <field name="building_id" readonly="id"/>
+                            <field name="target" invisible="1"/>
+                            <field name="equipment_id" readonly="id and not cm_can_delete" invisible="target != 'equipment'"
+                                   required="target == 'equipment'"/>
+                            <field name="quantity" invisible="not equipment_id"/>
+                            <field name="in_fire_file"/>
+                        </group>
+                        <group string="Situation">
+                            <field name="last_control_id"/>
+                            <field name="last_result"/>
+                            <field name="valid_until"/>
+                            <field name="next_control_id"/>
+                        </group>
+                    </group>
+                    <group string="Applicabilité">
+                        <field name="not_applicable"/>
+                        <field name="na_reason" invisible="not not_applicable" required="not_applicable"
+                               placeholder="ex. Bâtiment chauffé au mazout, pas d'installation gaz."/>
+                    </group>
+                    <notebook>
+                        <page string="Interventions et preuves" name="controls">
+                            <field name="control_ids" readonly="not cm_can_delete" context="{'default_element_id': id}">
+                                <list create="0" decoration-muted="state == 'cancel'"
+                                      decoration-info="state in ('planned', 'proposed')">
+                                    <field name="date"/>
+                                    <field name="name" optional="show"/>
+                                    <field name="provider_id"/>
+                                    <field name="user_id" optional="hide"/>
+                                    <field name="result"/>
+                                    <field name="valid_until"/>
+                                    <field name="message_main_attachment_id" string="Preuve"/>
+                                    <field name="paperless_document_id" string="Paperless" optional="hide"/>
+                                    <field name="state" widget="badge"
+                                           decoration-success="state == 'done'"
+                                           decoration-info="state in ('planned', 'proposed')"/>
+                                </list>
+                            </field>
+                            <!-- Aperçu des preuves, une par intervention (la plus récente d'abord) -->
+                            <widget name="cm_attachment_preview" related_field="control_ids" height="65vh"/>
+                        </page>
+                        <page string="Remarques" name="remarks">
+                            <field name="remark_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="priority"/>
+                                    <field name="deadline"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_element_view_search" model="ir.ui.view">
+        <field name="name">cm.element.search</field>
+        <field name="model">cm.element</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="building_id"/>
+                <field name="control_type_id"/>
+                <field name="equipment_id"/>
+                <filter name="to_handle" string="À traiter" domain="[('state', 'in', ('expired', 'ko', 'missing'))]"/>
+                <filter name="soon" string="Expire bientôt" domain="[('state', '=', 'soon')]"/>
+                <filter name="valid" string="Valides" domain="[('state', '=', 'valid')]"/>
+                <filter name="na" string="Non applicables" domain="[('state', '=', 'na')]"/>
+                <separator/>
+                <filter name="fire_file" string="Dossier pompier" domain="[('in_fire_file', '=', True)]"/>
+                <filter name="valid_until" date="valid_until"/>
+                <group>
+                    <filter name="group_building" string="Bâtiment" context="{'group_by': 'building_id'}"/>
+                    <filter name="group_type" string="Type de contrôle" context="{'group_by': 'control_type_id'}"/>
+                    <filter name="group_state" string="État" context="{'group_by': 'state'}"/>
+                    <filter name="group_equipment" string="Équipement" context="{'group_by': 'equipment_id'}"/>
+                </group>
+                <searchpanel>
+                    <field name="building_id" select="multi" string="Bâtiments" icon="fa-building" enable_counters="1"/>
+                    <field name="control_type_id" select="multi" string="Types de contrôle" icon="fa-check-square-o" enable_counters="1"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <record id="cm_element_action" model="ir.actions.act_window">
+        <field name="name">Contrôles</field>
+        <field name="res_model">cm.element</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun contrôle</p>
+            <p>Les contrôles sont créés automatiquement à partir des bâtiments, de leurs équipements
+                et des types de contrôle.</p>
+        </field>
+    </record>
+
+    <record id="cm_element_action_to_handle" model="ir.actions.act_window">
+        <field name="name">Échéances</field>
+        <field name="res_model">cm.element</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_to_handle': 1, 'search_default_soon': 1}</field>
+    </record>
+</odoo>

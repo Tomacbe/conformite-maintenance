@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="category_extinguisher" model="maintenance.equipment.category">
+        <field name="name">Extincteurs</field>
+    </record>
+    <record id="category_hose_reel" model="maintenance.equipment.category">
+        <field name="name">Dévidoirs</field>
+    </record>
+    <record id="category_fire_detection" model="maintenance.equipment.category">
+        <field name="name">Centrales de détection</field>
+    </record>
+    <record id="category_emergency_lighting" model="maintenance.equipment.category">
+        <field name="name">Blocs autonomes</field>
+    </record>
+    <record id="category_fire_door" model="maintenance.equipment.category">
+        <field name="name">Portes coupe-feu</field>
+    </record>
+    <record id="category_lift" model="maintenance.equipment.category">
+        <field name="name">Ascenseurs</field>
+    </record>
+    <record id="category_boiler" model="maintenance.equipment.category">
+        <field name="name">Chaudières</field>
+    </record>
+</odoo>

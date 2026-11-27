@@ -1,0 +1,404 @@
+// Écrans repris de la maquette validée (thème FACILITY : teal #276577, Roboto).
+$cm-teal: #276577;
+$cm-teal-dark: #123e4a;
+$cm-teal-soft: #e6f0f2;
+$cm-link: #1d5a6b;
+$cm-ink: #1f2a30;
+$cm-muted: #4f5b62;
+$cm-sub: #5b676e;
+$cm-line: #dce2e5;
+$cm-row: #e3e7ea;
+$cm-ground: #f3f5f6;
+
+// Odoo (webclient_layout.scss) met « overflow: hidden » sur .o_action et cache la barre
+// de défilement : sans ceci, les pages de l'app ne défilent pas (molette sans effet).
+html .o_web_client > .o_action_manager > .o_action.o_cm_page,
+html .o_web_client > .o_action_manager > .o_action.o_cm_matrix {
+    display: block;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: auto;
+
+    &::-webkit-scrollbar {
+        display: block;
+    }
+}
+
+.o_cm_page {
+    background: $cm-ground;
+    color: $cm-ink;
+    font-family: Roboto, sans-serif;
+    height: 100%;
+    overflow: auto;
+
+    a, .o_cm_link { color: $cm-link; cursor: pointer; text-decoration: none; }
+    a:hover, .o_cm_link:hover { color: $cm-teal-dark; text-decoration: underline; }
+
+    .o_cm_wrap {
+        width: 100%;
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 24px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+    .o_cm_head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 12px 24px;
+        .o_cm_head_text { flex: 1 1 400px; }
+    }
+    h1.o_cm_h1 { margin: 0; font-size: 26px; font-weight: 500; color: $cm-ink; }
+    h2.o_cm_h2 { margin: 0 0 12px; font-size: 17px; font-weight: 500; color: $cm-ink; }
+    .o_cm_lead { margin: 4px 0 0; color: $cm-muted; font-size: 14px; }
+    .o_cm_small { font-size: 12px; color: $cm-sub; }
+    .o_cm_crumb { font-size: 13px; color: $cm-muted; }
+
+    .o_cm_card {
+        background: #fff;
+        border: 1px solid $cm-line;
+        border-radius: 6px;
+        padding: 16px;
+    }
+    .o_cm_card_flush { padding: 0; overflow-x: auto; }
+
+    // Boutons
+    .o_cm_btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0 16px;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 500;
+        border: 1px solid $cm-teal;
+        background: $cm-teal;
+        color: #fff;
+        cursor: pointer;
+        text-decoration: none;
+        &:hover { background: $cm-teal-dark; color: #fff; text-decoration: none; }
+        &:focus-visible { outline: 2px solid $cm-teal-dark; outline-offset: 2px; }
+    }
+    .o_cm_btn_outline {
+        background: #fff;
+        color: $cm-teal;
+        &:hover { background: $cm-teal-soft; color: $cm-teal-dark; }
+    }
+    .o_cm_btn_plain {
+        background: #fff;
+        color: $cm-ink;
+        border-color: #b9c3c8;
+        font-weight: 400;
+        &:hover { background: #f7f9fa; color: $cm-ink; }
+    }
+    .o_cm_btn_sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
+
+    // Formulaires
+    .o_cm_filters {
+        background: #fff;
+        border: 1px solid $cm-line;
+        border-radius: 6px;
+        padding: 12px 16px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: flex-end;
+    }
+    .o_cm_field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 13px;
+        color: $cm-muted;
+        input, select {
+            height: 40px;
+            border: 1px solid #b9c3c8;
+            border-radius: 4px;
+            padding: 0 10px;
+            font: inherit;
+            font-size: 14px;
+            color: $cm-ink;
+            background: #fff;
+        }
+    }
+    .o_cm_grow { flex: 1 1 240px; }
+
+    // Chiffres clés
+    .o_cm_tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 12px;
+    }
+    .o_cm_tile {
+        background: #fff;
+        border: 1px solid $cm-line;
+        border-radius: 6px;
+        padding: 14px 16px;
+        .o_cm_tile_label { font-size: 13px; color: $cm-muted; }
+        .o_cm_tile_value { font-size: 28px; font-weight: 500; margin-top: 4px; }
+    }
+    .o_cm_t_valid { color: #14593a; }
+    .o_cm_t_soon { color: #7a4a00; }
+    .o_cm_t_expired { color: #9b1c23; }
+    .o_cm_t_missing { color: #4a4f57; }
+    .o_cm_t_remarks { color: $cm-link; }
+
+    // Tableaux
+    .o_cm_tbl {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+        th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid $cm-row; vertical-align: top; }
+        thead tr { background: #f7f9fa; }
+        th { font-size: 13px; color: #36444b; font-weight: 500; white-space: nowrap; }
+        th:first-child, td:first-child { padding-left: 16px; }
+        .o_cm_group_row td { background: #eef3f4; font-weight: 500; }
+        .o_cm_indent { padding-left: 28px !important; }
+    }
+
+    // États (cases et badges)
+    .o_cm_cell {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 58px;
+        height: 30px;
+        padding: 0 6px;
+        border-radius: 4px;
+        border: 0;
+        font-size: 12px;
+        font-weight: 500;
+        box-sizing: border-box;
+        white-space: nowrap;
+        sup { margin-left: 2px; font-size: 10px; }
+    }
+    button.o_cm_cell { cursor: pointer; }
+    button.o_cm_cell:focus-visible { outline: 2px solid $cm-teal; outline-offset: 2px; }
+    .o_cm_badge { min-width: 64px; height: 26px; padding: 0 8px; }
+    .o_cm_valid { background: #ddf0e4; color: #14593a; }
+    .o_cm_soon { background: #fce7c2; color: #7a4a00; }
+    .o_cm_expired { background: #f7d4d6; color: #9b1c23; }
+    .o_cm_ko { background: #9b1c23; color: #fff; }
+    .o_cm_missing { background: #fff; color: #4a4f57; border: 1px dashed #8a8f98; }
+    .o_cm_na { background: #f1f2f4; color: #6b7079; }
+    .o_cm_none { background: transparent; }
+    .o_cm_manual { box-shadow: inset 0 0 0 2px rgba(18, 62, 74, 0.35); }
+
+    .o_cm_legend {
+        margin-left: auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        font-size: 13px;
+        > span { display: inline-flex; align-items: center; gap: 6px; }
+        .o_cm_cell { min-width: 36px; height: 22px; }
+    }
+    .o_cm_bar {
+        height: 4px;
+        background: $cm-row;
+        border-radius: 2px;
+        margin: 4px 8px 0;
+        > div { height: 4px; background: $cm-teal; border-radius: 2px; }
+    }
+
+    // Puces, étiquettes
+    .o_cm_chip {
+        background: $cm-teal-soft;
+        color: $cm-link;
+        border-radius: 12px;
+        padding: 4px 10px;
+        font-size: 13px;
+    }
+    .o_cm_tag {
+        border-radius: 10px;
+        padding: 2px 8px;
+        font-size: 12px;
+        background: #f1f2f4;
+        color: #36444b;
+    }
+    .o_cm_tag_major { background: #f7d4d6; color: #9b1c23; font-weight: 500; }
+    .o_cm_tag_minor { background: $cm-teal-soft; color: $cm-link; font-weight: 500; }
+    .o_cm_warn { color: #9b1c23; }
+    .o_cm_banner {
+        background: #fce7c2;
+        color: #5c3800;
+        border-radius: 6px;
+        padding: 10px 14px;
+        font-size: 14px;
+    }
+
+    // Onglets
+    .o_cm_tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        border-bottom: 1px solid $cm-line;
+        button {
+            padding: 12px 16px;
+            border: 0;
+            border-bottom: 3px solid transparent;
+            background: none;
+            color: $cm-muted;
+            font: inherit;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        button.active { color: $cm-ink; font-weight: 500; border-bottom-color: $cm-teal; }
+    }
+
+    // Mise en page à deux colonnes
+    .o_cm_split {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        align-items: flex-start;
+        > .o_cm_main { flex: 999 1 760px; min-width: 0; }
+        > .o_cm_side { flex: 1 1 340px; display: flex; flex-direction: column; gap: 16px; }
+    }
+    .o_cm_list_item {
+        border-top: 1px solid #eef1f3;
+        padding: 10px 0;
+        font-size: 14px;
+    }
+
+    // Menu de statut
+    .o_cm_state_menu {
+        position: absolute;
+        z-index: 20;
+        background: #fff;
+        border: 1px solid $cm-line;
+        border-radius: 6px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+        padding: 6px;
+        min-width: 220px;
+        button {
+            display: flex;
+            width: 100%;
+            align-items: center;
+            gap: 8px;
+            border: 0;
+            background: none;
+            padding: 6px 8px;
+            border-radius: 4px;
+            font: inherit;
+            font-size: 13px;
+            text-align: left;
+            cursor: pointer;
+            &:hover { background: #f3f5f6; }
+        }
+        .o_cm_cell { min-width: 44px; height: 22px; }
+    }
+
+    // Tableau de remarques (colonnes)
+    .o_cm_board {
+        display: flex;
+        gap: 16px;
+        overflow-x: auto;
+        padding-bottom: 8px;
+        align-items: flex-start;
+    }
+    .o_cm_col {
+        flex: 1 0 300px;
+        background: #e9eef0;
+        border-radius: 6px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-height: 120px;
+        &.o_cm_drop { outline: 2px dashed $cm-teal; outline-offset: -4px; }
+        h2 { margin: 0; font-size: 15px; font-weight: 500; display: flex; justify-content: space-between; }
+    }
+    .o_cm_rcard {
+        background: #fff;
+        border: 1px solid $cm-line;
+        border-radius: 6px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 14px;
+        cursor: grab;
+        &:hover { border-color: #8fb3bd; }
+    }
+
+    // Tableau de conformité : défilement horizontal, colonne « Bâtiment » figée
+    .o_cm_wrap > * { min-width: 0; }
+    .o_cm_matrix_scroll {
+        overflow-x: auto;
+        max-width: 100%;
+    }
+    .o_cm_matrix_tbl {
+        width: max-content;
+        min-width: 100%;
+        th, td { text-align: center; padding: 6px 4px; vertical-align: middle; }
+        th:first-child, td:first-child {
+            text-align: left;
+            padding-left: 16px;
+            min-width: 240px;
+            max-width: 280px;
+            position: sticky;
+            left: 0;
+            z-index: 1;
+            background: #fff;
+            box-shadow: 1px 0 0 $cm-line;
+        }
+        thead th:first-child { z-index: 2; }
+        td:nth-child(n + 3), th:nth-child(n + 3) { min-width: 58px; }
+        &.o_cm_compact {
+            th, td { padding: 3px 2px; }
+            td:nth-child(n + 3), th:nth-child(n + 3) { min-width: 40px; }
+            .o_cm_cell { min-width: 34px; height: 20px; font-size: 11px; }
+            th { font-size: 11px; }
+        }
+    }
+    .o_cm_view_tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; }
+    .o_cm_btn.active { background: $cm-teal; color: #fff; }
+    .o_cm_columns_list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 4px 16px;
+    }
+    .o_cm_check {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        cursor: pointer;
+        input { margin: 0; }
+    }
+
+    // Photo du bâtiment (fiche)
+    .o_cm_sheet_photo {
+        flex: 0 0 auto;
+        width: 150px;
+        height: 110px;
+        padding: 0;
+        border: 1px solid $cm-line;
+        border-radius: 6px;
+        overflow: hidden;
+        background: #e6edf0;
+        cursor: pointer;
+        img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    }
+
+    // En-tête de la fiche bâtiment
+    .o_cm_sheet_head {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px 32px;
+        align-items: center;
+        padding: 20px;
+        .o_cm_sheet_title { flex: 1 1 420px; }
+        .o_cm_rate_value { font-size: 30px; font-weight: 500; }
+        .o_cm_actions { display: flex; flex-direction: column; gap: 8px; }
+    }
+}
+
+// Aperçu d'un contrat / document d'équipement
+.o_cm_doc_pdf iframe { width: 100%; height: 75vh; border: 1px solid #d8dee2; border-radius: 6px; margin-top: 12px; }
+.o_cm_doc_img img { max-width: 100%; max-height: 75vh; margin-top: 12px; }

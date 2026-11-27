@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cm_control_type_view_list" model="ir.ui.view">
+        <field name="name">cm.control.type.list</field>
+        <field name="model">cm.control.type</field>
+        <field name="arch" type="xml">
+            <list class="o_cm_view" string="Types de contrôle">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="target"/>
+                <field name="equipment_category_ids" widget="many2many_tags" optional="show"/>
+                <field name="periodicity"/>
+                <field name="periodicity_unit"/>
+                <field name="alert_days"/>
+                <field name="performed_by" optional="show"/>
+                <field name="checklist_template_id" optional="show"/>
+                <field name="in_fire_file"/>
+                <field name="element_count" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_control_type_view_form" model="ir.ui.view">
+        <field name="name">cm.control.type.form</field>
+        <field name="model">cm.control.type</field>
+        <field name="arch" type="xml">
+            <form class="o_cm_view" string="Type de contrôle">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_elements" type="object" class="oe_stat_button" icon="fa-list-ul">
+                            <field name="element_count" widget="statinfo" string="Éléments"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archivé" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="ex. Contrôle extincteurs"/></h1>
+                    </div>
+                    <group>
+                        <group string="Ce qui est contrôlé">
+                            <field name="code"/>
+                            <field name="target" widget="radio"/>
+                            <field name="equipment_category_ids" widget="many2many_tags"
+                                   invisible="target != 'equipment'" required="target == 'equipment'"/>
+                            <field name="performed_by"/>
+                            <field name="in_fire_file"/>
+                        </group>
+                        <group string="Échéances">
+                            <label for="periodicity"/>
+                            <div class="o_row">
+                                <field name="periodicity" class="oe_inline"/>
+                                <field name="periodicity_unit" class="oe_inline"/>
+                            </div>
+                            <field name="alert_days"/>
+                            <field name="checklist_template_id"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Base légale, consignes, pièces à fournir…"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_control_type_view_search" model="ir.ui.view">
+        <field name="name">cm.control.type.search</field>
+        <field name="model">cm.control.type</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <filter name="building" string="Vise le bâtiment" domain="[('target', '=', 'building')]"/>
+                <filter name="equipment" string="Vise un équipement" domain="[('target', '=', 'equipment')]"/>
+                <filter name="fire_file" string="Dans le dossier pompier" domain="[('in_fire_file', '=', True)]"/>
+                <separator/>
+                <filter name="archived" string="Archivés" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="cm_control_type_action" model="ir.actions.act_window">
+        <field name="name">Types de contrôle</field>
+        <field name="res_model">cm.control.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Paramétrer un type de contrôle</p>
+            <p>Un type de contrôle est une obligation : ce qu'on contrôle (le bâtiment ou une
+                catégorie d'équipement), à quelle fréquence, et avec quelle check-list.</p>
+        </field>
+    </record>
+</odoo>

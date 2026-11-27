@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cm_paperless_document_view_list" model="ir.ui.view">
+        <field name="name">cm.paperless.document.list</field>
+        <field name="model">cm.paperless.document</field>
+        <field name="arch" type="xml">
+            <list class="o_cm_view" string="Documents Paperless" create="0">
+                <header>
+                    <button name="action_sync_now" type="object" string="Synchroniser maintenant" display="always"/>
+                    <button name="action_link_selected" type="object" string="Rattacher"
+                            title="Rattache les documents cochés dont le contrôle est choisi"/>
+                    <button name="action_ignore" type="object" string="Ignorer (non avenu)"/>
+                    <button name="action_to_link" type="object" string="Remettre à rattacher"/>
+                </header>
+                <field name="paperless_id" optional="hide"/>
+                <field name="title"/>
+                <field name="document_type_id" optional="show"/>
+                <field name="document_type_name" optional="hide"/>
+                <field name="correspondent_name" optional="hide"/>
+                <field name="building_value" optional="hide"/>
+                <field name="element_value" optional="hide"/>
+                <field name="created_date" optional="hide"/>
+                <field name="date_value" optional="show"/>
+                <field name="next_date" optional="hide"/>
+                <field name="building_id" optional="show"/>
+                <field name="equipment_id" optional="show"/>
+                <field name="element_id" optional="show"/>
+                <field name="element_state" column_invisible="True"/>
+                <field name="element_state_label" string="Statut du contrôle" widget="badge" optional="show"
+                       decoration-success="element_state == 'valid'"
+                       decoration-warning="element_state == 'soon'"
+                       decoration-danger="element_state in ('expired', 'ko')"
+                       decoration-muted="element_state in ('missing', 'na')"/>
+                <field name="element_last_date" optional="show"/>
+                <field name="element_valid_until" optional="hide"/>
+                <field name="existing_control_id" optional="show"/>
+                <field name="match_note" optional="hide"/>
+                <field name="control_id" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'linked'"
+                       decoration-warning="state == 'to_link'"
+                       decoration-muted="state == 'ignored'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_paperless_document_view_form" model="ir.ui.view">
+        <field name="name">cm.paperless.document.form</field>
+        <field name="model">cm.paperless.document</field>
+        <field name="arch" type="xml">
+            <form class="o_cm_view" string="Document Paperless" create="0">
+                <header>
+                    <button name="action_link" type="object" string="Rattacher et créer l'intervention" class="btn-primary"
+                            invisible="state != 'to_link'"/>
+                    <button name="action_link" type="object" string="Ouvrir l'intervention"
+                            invisible="state != 'linked' or not control_id"/>
+                    <button name="action_push_remarks" type="object" string="Envoyer les remarques à l'intervention"
+                            invisible="state != 'linked' or not remark_line_ids"/>
+                    <button name="action_refresh" type="object" string="Relire depuis Paperless"
+                            invisible="state == 'linked'"/>
+                    <button name="action_ignore" type="object" string="Ignorer (non avenu)" invisible="state == 'ignored'"
+                            confirm="Marquer ce document comme non avenu ? S'il était rattaché, il est retiré de l'intervention."/>
+                    <button name="action_to_link" type="object" string="À rattacher" invisible="state != 'ignored'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="to_link,linked"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="title" readonly="1"/></h1>
+                        <field name="url" widget="url" readonly="1"/>
+                    </div>
+                    <div class="alert alert-warning" role="status" invisible="not match_note">
+                        <field name="match_note" readonly="1"/>
+                    </div>
+                    <group>
+                        <group string="Lu dans Paperless">
+                            <field name="paperless_id" readonly="1"/>
+                            <field name="document_type_name" readonly="1"/>
+                            <field name="correspondent_name" readonly="1"/>
+                            <field name="created_date" readonly="1"/>
+                            <field name="building_value" readonly="1"/>
+                            <field name="element_value" readonly="1"/>
+                            <field name="equipment_value" readonly="1"/>
+                            <field name="valid_until_value" readonly="1" invisible="not valid_until_value"/>
+                        </group>
+                        <group string="Rattachement">
+                            <field name="building_id" readonly="state == 'linked'"/>
+                            <field name="equipment_id" readonly="state == 'linked'" options="{'no_create': True}"/>
+                            <field name="element_id" readonly="state == 'linked'" required="state == 'to_link'"
+                                   options="{'no_create': True}"/>
+                            <field name="date_value" readonly="state == 'linked'"/>
+                            <field name="next_date" readonly="state == 'linked'"/>
+                            <field name="control_id" invisible="not control_id"/>
+                            <field name="existing_control_id" invisible="control_id or not existing_control_id"/>
+                        </group>
+                        <group string="Où en est ce contrôle" invisible="not element_id">
+                            <field name="element_state" invisible="1"/>
+                            <field name="element_state_label" widget="badge"
+                                   decoration-success="element_state == 'valid'"
+                                   decoration-warning="element_state == 'soon'"
+                                   decoration-danger="element_state in ('expired', 'ko')"
+                                   decoration-muted="element_state in ('missing', 'na')"/>
+                            <field name="element_last_date"/>
+                            <field name="element_valid_until"/>
+                        </group>
+                    </group>
+                    <group string="Ce que dit le rapport">
+                        <field name="result" widget="radio" options="{'horizontal': true}"/>
+                    </group>
+                    <div class="o_cm_glabel" invisible="result not in ('remarks', 'ko') and not remark_line_ids">
+                        Remarques du rapport (une ligne = une remarque à lever)
+                    </div>
+                    <field name="remark_line_ids" invisible="result not in ('remarks', 'ko') and not remark_line_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name"/>
+                            <field name="priority"/>
+                            <field name="deadline"/>
+                            <field name="remark_id" optional="show"/>
+                        </list>
+                    </field>
+                    <div class="text-muted small mb-2" invisible="result not in ('remarks', 'ko')">
+                        Au rattachement, le résultat est repris sur l'intervention et chaque ligne devient une remarque
+                        à lever (prestataire du contrôle = correspondant Paperless / prestataire de l'intervention).
+                    </div>
+                    <!-- Aperçu du document tel qu'il est dans Paperless -->
+                    <widget name="cm_attachment_preview" paperless_field="paperless_id"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_paperless_document_view_kanban" model="ir.ui.view">
+        <field name="name">cm.paperless.document.kanban</field>
+        <field name="model">cm.paperless.document</field>
+        <field name="arch" type="xml">
+            <kanban class="o_cm_view" create="0">
+                <header>
+                    <button name="action_sync_now" type="object" string="Synchroniser maintenant" display="always"/>
+                </header>
+                <field name="paperless_id"/>
+                <field name="state"/>
+                <field name="element_state"/>
+                <templates>
+                    <t t-name="card">
+                        <img t-attf-src="/conformite/paperless/#{record.paperless_id.raw_value}/thumb"
+                             class="o_cm_thumb mb-2" loading="lazy" t-att-alt="record.title.value"/>
+                        <field name="title" class="fw-bold text-truncate"/>
+                        <div class="small text-muted text-truncate">
+                            <field name="document_type_name"/>
+                            <t t-if="record.correspondent_name.raw_value"> · <field name="correspondent_name"/></t>
+                        </div>
+                        <div class="small text-truncate" t-if="record.building_value.raw_value or record.element_value.raw_value">
+                            <field name="building_value"/>
+                            <t t-if="record.element_value.raw_value"> · <field name="element_value"/></t>
+                        </div>
+                        <div class="small" t-if="record.element_id.raw_value">
+                            <field name="element_id"/> :
+                            <field name="element_state_label" widget="badge"
+                                   decoration-success="element_state == 'valid'"
+                                   decoration-warning="element_state == 'soon'"
+                                   decoration-danger="element_state in ('expired', 'ko')"
+                                   decoration-muted="element_state in ('missing', 'na')"/>
+                        </div>
+                        <div class="small text-success" t-if="record.existing_control_id.raw_value and record.state.raw_value != 'linked'">
+                            Intervention existante : <field name="existing_control_id"/>
+                        </div>
+                        <div class="small" t-if="record.date_value.raw_value">
+                            Intervention <field name="date_value"/>
+                            <t t-if="record.next_date.raw_value"> → prochain <field name="next_date"/></t>
+                        </div>
+                        <div class="small text-warning text-truncate" t-if="record.match_note.raw_value">
+                            <field name="match_note"/>
+                        </div>
+                        <footer class="pt-1">
+                            <span class="small text-muted">n° <field name="paperless_id"/></span>
+                            <field name="state" widget="badge" class="ms-auto"
+                                   decoration-success="state == 'linked'"
+                                   decoration-warning="state == 'to_link'"
+                                   decoration-muted="state == 'ignored'"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="cm_paperless_document_view_search" model="ir.ui.view">
+        <field name="name">cm.paperless.document.search</field>
+        <field name="model">cm.paperless.document</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="title"/>
+                <field name="document_type_id"/>
+                <field name="building_value"/>
+                <filter name="to_link" string="À rattacher" domain="[('state', 'in', ('pending', 'to_link'))]"/>
+                <filter name="linked" string="Rattachés" domain="[('state', '=', 'linked')]"/>
+                <filter name="ignored" string="Ignorés" domain="[('state', '=', 'ignored')]"/>
+                <field name="building_id"/>
+                <field name="equipment_id"/>
+                <field name="element_id"/>
+                <group>
+                    <filter name="group_building" string="Bâtiment" context="{'group_by': 'building_id'}"/>
+                    <filter name="group_element" string="Contrôle" context="{'group_by': 'element_id'}"/>
+                    <filter name="group_date" string="Date de l'intervention" context="{'group_by': 'date_value:day'}"/>
+                    <filter name="group_state" string="État" context="{'group_by': 'state'}"/>
+                    <filter name="group_doctype" string="Type de document" context="{'group_by': 'document_type_id'}"/>
+                </group>
+                <searchpanel>
+                    <field name="state" select="multi" string="État" icon="fa-flag" enable_counters="1"/>
+                    <field name="building_id" select="multi" string="Bâtiments" icon="fa-building" enable_counters="1"/>
+                    <field name="document_type_id" select="multi" string="Types de document" icon="fa-file-text-o" enable_counters="1"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <record id="cm_paperless_document_action" model="ir.actions.act_window">
+        <field name="name">Documents Paperless</field>
+        <field name="res_model">cm.paperless.document</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_to_link': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun document à rattacher</p>
+            <p>Les rapports ajoutés dans Paperless arrivent ici. Reconnus, ils deviennent des
+                interventions « à valider » ; sinon, choisissez le contrôle.</p>
+        </field>
+    </record>
+</odoo>

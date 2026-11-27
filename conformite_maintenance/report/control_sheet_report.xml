@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_control_sheet" model="ir.actions.report">
+        <field name="name">Fiche d'intervention</field>
+        <field name="model">cm.control</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">conformite_maintenance.report_control_sheet</field>
+        <field name="report_file">conformite_maintenance.report_control_sheet</field>
+        <field name="print_report_name">'Fiche d\'intervention - %s' % object.name</field>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
+        <field name="binding_model_id" ref="model_cm_control"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_control_sheet">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="control">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size: 12px;">
+                        <h3>Fiche d'intervention <span t-out="control.name"/></h3>
+                        <table class="table table-sm">
+                            <tr><th style="width: 30%;">Contrôle</th><td t-out="control.element_id.display_name"/></tr>
+                            <tr><th>Bâtiment</th><td t-out="control.building_id.name"/></tr>
+                            <tr t-if="control.equipment_id"><th>Équipement</th><td t-out="control.equipment_id.name"/></tr>
+                            <tr><th>Date de l'intervention</th><td t-out="control.date.strftime('%d/%m/%Y')"/></tr>
+                            <tr><th>Réalisé par</th><td t-out="control.provider_id.name or control.user_id.name"/></tr>
+                            <tr><th>Résultat</th><td><span t-field="control.result"/></td></tr>
+                            <tr t-if="control.valid_until"><th>Valide jusqu'au</th><td t-out="control.valid_until.strftime('%d/%m/%Y')"/></tr>
+                        </table>
+                        <table class="table table-sm" t-if="control.checklist_line_ids">
+                            <thead><tr><th>Point vérifié</th><th style="width: 15%;">Réponse</th><th style="width: 30%;">Commentaire</th></tr></thead>
+                            <tbody>
+                                <t t-foreach="control.checklist_line_ids" t-as="line">
+                                    <tr t-if="line.display_type == 'line_section'">
+                                        <td colspan="3" style="background: #EEF3F4;"><strong t-out="line.name"/></td>
+                                    </tr>
+                                    <tr t-elif="line.display_type == 'line_note'">
+                                        <td colspan="3"><em t-out="line.name"/></td>
+                                    </tr>
+                                    <tr t-else="">
+                                        <td t-out="line.name"/>
+                                        <td><span t-field="line.answer"/></td>
+                                        <td t-out="line.comment"/>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                        <div t-if="control.note" t-field="control.note"/>
+                        <div style="margin-top: 40px;">Signature de l'intervenant : ............................................</div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

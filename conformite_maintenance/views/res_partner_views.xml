@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Contacts : type de contact (organisme de contrôle, prestataire…) et description -->
+    <record id="cm_partner_view_form" model="ir.ui.view">
+        <field name="name">res.partner.form.conformite</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_cm_open_controls" type="object" class="oe_stat_button" icon="fa-check-square-o"
+                        invisible="not cm_control_count" groups="conformite_maintenance.group_cm_user">
+                    <field name="cm_control_count" widget="statinfo" string="Interventions"/>
+                </button>
+            </div>
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="cm_role_ids" widget="many2many_tags" options="{'color_field': 'color', 'no_create': True}"
+                       placeholder="ex. Organisme de contrôle" groups="conformite_maintenance.group_cm_user"/>
+                <field name="cm_description" widget="text" groups="conformite_maintenance.group_cm_user"
+                       invisible="not cm_role_ids and not cm_description"
+                       placeholder="Agréments, domaines contrôlés, zone, n° de marché, personne de contact…"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="cm_partner_view_list" model="ir.ui.view">
+        <field name="name">res.partner.list.conformite</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="arch" type="xml">
+            <field name="category_id" position="after">
+                <field name="cm_role_ids" widget="many2many_tags" options="{'color_field': 'color'}"
+                       optional="show" groups="conformite_maintenance.group_cm_user"/>
+                <field name="cm_description" optional="hide" groups="conformite_maintenance.group_cm_user"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="cm_partner_view_search" model="ir.ui.view">
+        <field name="name">res.partner.search.conformite</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <field name="category_id" position="after">
+                <field name="cm_role_ids" string="Type de contact" groups="conformite_maintenance.group_cm_user"/>
+                <field name="cm_description" groups="conformite_maintenance.group_cm_user"/>
+            </field>
+            <filter name="type_company" position="after">
+                <separator/>
+                <filter name="cm_control_body" string="Organismes de contrôle"
+                        domain="[('cm_is_control_body', '=', True)]" groups="conformite_maintenance.group_cm_user"/>
+                <filter name="cm_has_role" string="Contacts de la conformité"
+                        domain="[('cm_role_ids', '!=', False)]" groups="conformite_maintenance.group_cm_user"/>
+            </filter>
+            <filter name="group_company" position="before">
+                <filter name="group_cm_role" string="Type de contact" context="{'group_by': 'cm_role_ids'}"
+                        groups="conformite_maintenance.group_cm_user"/>
+            </filter>
+        </field>
+    </record>
+
+    <!-- Vue simple pour l'app : liste des prestataires et organismes -->
+    <record id="cm_partner_view_list_app" model="ir.ui.view">
+        <field name="name">res.partner.list.conformite.app</field>
+        <field name="model">res.partner</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list class="o_cm_view" string="Prestataires et organismes">
+                <field name="complete_name" string="Nom"/>
+                <field name="cm_role_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                <field name="cm_description"/>
+                <field name="phone" optional="show"/>
+                <field name="email" optional="show"/>
+                <field name="city" optional="hide"/>
+                <field name="cm_control_count" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_partner_action" model="ir.actions.act_window">
+        <field name="name">Prestataires et organismes</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('cm_partner_view_list_app')}),
+            (0, 0, {'view_mode': 'kanban'}),
+            (0, 0, {'view_mode': 'form'})]"/>
+        <field name="context">{'search_default_cm_has_role': 1, 'default_is_company': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun prestataire ou organisme</p>
+            <p>Donnez un type à vos contacts (organisme de contrôle, prestataire de maintenance, zone de
+                secours…) et une description : ils apparaîtront ici et dans les interventions.</p>
+        </field>
+    </record>
+
+    <!-- Types de contact (paramétrage) -->
+    <record id="cm_partner_role_view_list" model="ir.ui.view">
+        <field name="name">cm.partner.role.list</field>
+        <field name="model">cm.partner.role</field>
+        <field name="arch" type="xml">
+            <list class="o_cm_view" string="Types de contact" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="description"/>
+                <field name="is_control_body"/>
+                <field name="color" widget="color_picker"/>
+                <field name="partner_count"/>
+                <button name="action_open_partners" type="object" string="Contacts" icon="fa-users"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_partner_role_view_form" model="ir.ui.view">
+        <field name="name">cm.partner.role.form</field>
+        <field name="model">cm.partner.role</field>
+        <field name="arch" type="xml">
+            <form class="o_cm_view" string="Type de contact">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_partners" type="object" class="oe_stat_button" icon="fa-users">
+                            <field name="partner_count" widget="statinfo" string="Contacts"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="ex. Organisme de contrôle"/></h1>
+                    </div>
+                    <group>
+                        <field name="is_control_body"/>
+                        <field name="color" widget="color_picker"/>
+                        <field name="active" invisible="1"/>
+                    </group>
+                    <field name="description" placeholder="Ce que recouvre ce type de contact…"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_partner_role_action" model="ir.actions.act_window">
+        <field name="name">Types de contact</field>
+        <field name="res_model">cm.partner.role</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

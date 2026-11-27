@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Types de contrôle d'exemple. Périodicités indicatives : à confirmer avec
+         le conseiller en prévention et la zone de secours. -->
+    <record id="type_rgie" model="cm.control.type">
+        <field name="sequence">10</field>
+        <field name="code">RGIE</field>
+        <field name="name">Contrôle installation électrique (RGIE)</field>
+        <field name="target">building</field>
+        <field name="periodicity">5</field>
+        <field name="periodicity_unit">year</field>
+        <field name="alert_days">90</field>
+        <field name="performed_by">approved</field>
+    </record>
+    <record id="type_evacuation" model="cm.control.type">
+        <field name="sequence">20</field>
+        <field name="code">ÉVAC</field>
+        <field name="name">Exercice d'évacuation</field>
+        <field name="target">building</field>
+        <field name="periodicity">1</field>
+        <field name="performed_by">internal</field>
+        <field name="checklist_template_id" ref="checklist_evacuation"/>
+    </record>
+    <record id="type_plans" model="cm.control.type">
+        <field name="sequence">30</field>
+        <field name="code">PLAN</field>
+        <field name="name">Plans d'évacuation</field>
+        <field name="target">building</field>
+        <field name="periodicity">3</field>
+        <field name="alert_days">90</field>
+        <field name="performed_by">internal</field>
+        <field name="checklist_template_id" ref="checklist_evacuation_plans"/>
+    </record>
+    <record id="type_fire_visit" model="cm.control.type">
+        <field name="sequence">40</field>
+        <field name="code">VISITE</field>
+        <field name="name">Visite zone de secours</field>
+        <field name="target">building</field>
+        <field name="periodicity">3</field>
+        <field name="alert_days">120</field>
+        <field name="performed_by">approved</field>
+    </record>
+    <record id="type_gas" model="cm.control.type">
+        <field name="sequence">50</field>
+        <field name="code">GAZ</field>
+        <field name="name">Contrôle installation gaz</field>
+        <field name="target">building</field>
+        <field name="periodicity">5</field>
+        <field name="alert_days">90</field>
+        <field name="performed_by">approved</field>
+    </record>
+    <record id="type_extinguisher" model="cm.control.type">
+        <field name="sequence">60</field>
+        <field name="code">EXT</field>
+        <field name="name">Contrôle extincteurs</field>
+        <field name="target">equipment</field>
+        <field name="equipment_category_ids" eval="[(4, ref('category_extinguisher'))]"/>
+        <field name="periodicity">1</field>
+    </record>
+    <record id="type_hose_reel" model="cm.control.type">
+        <field name="sequence">70</field>
+        <field name="code">RIA</field>
+        <field name="name">Contrôle dévidoirs</field>
+        <field name="target">equipment</field>
+        <field name="equipment_category_ids" eval="[(4, ref('category_hose_reel'))]"/>
+        <field name="periodicity">1</field>
+    </record>
+    <record id="type_detection" model="cm.control.type">
+        <field name="sequence">80</field>
+        <field name="code">DÉT</field>
+        <field name="name">Contrôle détection incendie</field>
+        <field name="target">equipment</field>
+        <field name="equipment_category_ids" eval="[(4, ref('category_fire_detection'))]"/>
+        <field name="periodicity">1</field>
+    </record>
+    <record id="type_emergency_lighting" model="cm.control.type">
+        <field name="sequence">90</field>
+        <field name="code">ÉCL</field>
+        <field name="name">Contrôle éclairage de sécurité</field>
+        <field name="target">equipment</field>
+        <field name="equipment_category_ids" eval="[(4, ref('category_emergency_lighting'))]"/>
+        <field name="periodicity">1</field>
+    </record>
+    <record id="type_fire_doors" model="cm.control.type">
+        <field name="sequence">100</field>
+        <field name="code">CF</field>
+        <field name="name">Contrôle portes coupe-feu</field>
+        <field name="target">equipment</field>
+        <field name="equipment_category_ids" eval="[(4, ref('category_fire_door'))]"/>
+        <field name="periodicity">1</field>
+        <field name="performed_by">internal</field>
+        <field name="checklist_template_id" ref="checklist_fire_doors"/>
+    </record>
+    <record id="type_lift_inspection" model="cm.control.type">
+        <field name="sequence">110</field>
+        <field name="code">ASC</field>
+        <field name="name">Inspection ascenseur</field>
+        <field name="target">equipment</field>
+        <field name="equipment_category_ids" eval="[(4, ref('category_lift'))]"/>
+        <field name="periodicity">6</field>
+        <field name="periodicity_unit">month</field>
+        <field name="alert_days">30</field>
+        <field name="performed_by">approved</field>
+    </record>
+    <record id="type_lift_maintenance" model="cm.control.type">
+        <field name="sequence">120</field>
+        <field name="code">ASC-E</field>
+        <field name="name">Entretien ascenseur</field>
+        <field name="target">equipment</field>
+        <field name="equipment_category_ids" eval="[(4, ref('category_lift'))]"/>
+        <field name="periodicity">1</field>
+        <field name="periodicity_unit">month</field>
+        <field name="alert_days">0</field>
+        <field name="in_fire_file" eval="False"/>
+    </record>
+    <record id="type_boiler" model="cm.control.type">
+        <field name="sequence">130</field>
+        <field name="code">CHAUF</field>
+        <field name="name">Entretien chaudière</field>
+        <field name="target">equipment</field>
+        <field name="equipment_category_ids" eval="[(4, ref('category_boiler'))]"/>
+        <field name="periodicity">1</field>
+    </record>
+</odoo>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Check-lists « documents exigés » d'exemple, par type de bâtiment. -->
+    <record id="profile_public" model="cm.building.profile">
+        <field name="sequence">10</field>
+        <field name="name">Bâtiment accueillant du public</field>
+        <field name="control_type_ids" eval="[(6, 0, [
+            ref('type_rgie'), ref('type_evacuation'), ref('type_plans'), ref('type_fire_visit'),
+            ref('type_gas'), ref('type_extinguisher'), ref('type_hose_reel'), ref('type_detection'),
+            ref('type_emergency_lighting'), ref('type_fire_doors'), ref('type_lift_inspection'),
+            ref('type_lift_maintenance'), ref('type_boiler')])]"/>
+    </record>
+    <record id="profile_school" model="cm.building.profile">
+        <field name="sequence">20</field>
+        <field name="name">École</field>
+        <field name="control_type_ids" eval="[(6, 0, [
+            ref('type_rgie'), ref('type_evacuation'), ref('type_plans'), ref('type_fire_visit'),
+            ref('type_gas'), ref('type_extinguisher'), ref('type_hose_reel'), ref('type_detection'),
+            ref('type_emergency_lighting'), ref('type_fire_doors'), ref('type_lift_inspection'),
+            ref('type_lift_maintenance'), ref('type_boiler')])]"/>
+    </record>
+    <record id="profile_depot" model="cm.building.profile">
+        <field name="sequence">30</field>
+        <field name="name">Dépôt / atelier technique</field>
+        <field name="control_type_ids" eval="[(6, 0, [
+            ref('type_rgie'), ref('type_plans'), ref('type_gas'), ref('type_extinguisher'),
+            ref('type_hose_reel'), ref('type_boiler')])]"/>
+    </record>
+</odoo>

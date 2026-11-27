@@ -1,0 +1,39 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cm_building_user,cm.building user,model_cm_building,group_cm_user,1,0,0,0
+access_cm_building_manager,cm.building manager,model_cm_building,group_cm_manager,1,1,1,1
+access_cm_element_user,cm.element user,model_cm_element,group_cm_user,1,0,0,0
+access_cm_element_agent,cm.element agent,model_cm_element,group_cm_agent,1,1,0,0
+access_cm_element_manager,cm.element manager,model_cm_element,group_cm_manager,1,1,1,1
+access_cm_control_user,cm.control user,model_cm_control,group_cm_user,1,0,0,0
+access_cm_control_agent,cm.control agent,model_cm_control,group_cm_agent,1,1,1,0
+access_cm_control_manager,cm.control manager,model_cm_control,group_cm_manager,1,1,1,1
+access_cm_control_line_user,cm.control.checklist.line user,model_cm_control_checklist_line,group_cm_user,1,0,0,0
+access_cm_control_line_agent,cm.control.checklist.line agent,model_cm_control_checklist_line,group_cm_agent,1,1,1,1
+access_cm_remark_user,cm.remark user,model_cm_remark,group_cm_user,1,0,0,0
+access_cm_remark_agent,cm.remark agent,model_cm_remark,group_cm_agent,1,1,1,0
+access_cm_remark_manager,cm.remark manager,model_cm_remark,group_cm_manager,1,1,1,1
+access_cm_control_type_user,cm.control.type user,model_cm_control_type,group_cm_user,1,0,0,0
+access_cm_control_type_manager,cm.control.type manager,model_cm_control_type,group_cm_manager,1,1,1,1
+access_cm_checklist_template_user,cm.checklist.template user,model_cm_checklist_template,group_cm_user,1,0,0,0
+access_cm_checklist_template_manager,cm.checklist.template manager,model_cm_checklist_template,group_cm_manager,1,1,1,1
+access_cm_checklist_template_line_user,cm.checklist.template.line user,model_cm_checklist_template_line,group_cm_user,1,0,0,0
+access_cm_checklist_template_line_manager,cm.checklist.template.line manager,model_cm_checklist_template_line,group_cm_manager,1,1,1,1
+access_cm_building_profile_user,cm.building.profile user,model_cm_building_profile,group_cm_user,1,0,0,0
+access_cm_building_profile_manager,cm.building.profile manager,model_cm_building_profile,group_cm_manager,1,1,1,1
+access_cm_paperless_document_agent,cm.paperless.document agent,model_cm_paperless_document,group_cm_agent,1,1,1,0
+access_cm_paperless_document_manager,cm.paperless.document manager,model_cm_paperless_document,group_cm_manager,1,1,1,1
+access_cm_equipment_user,maintenance.equipment cm user,maintenance.model_maintenance_equipment,group_cm_user,1,0,0,0
+access_cm_equipment_manager,maintenance.equipment cm manager,maintenance.model_maintenance_equipment,group_cm_manager,1,1,1,1
+access_cm_equipment_category_manager,maintenance.equipment.category cm manager,maintenance.model_maintenance_equipment_category,group_cm_manager,1,1,1,1
+access_cm_patrimoine_import_manager,cm.patrimoine.import manager,model_cm_patrimoine_import,group_cm_manager,1,1,1,1
+access_cm_remark_lift_agent,cm.remark.lift agent,model_cm_remark_lift,group_cm_agent,1,1,1,1
+access_cm_partner_role_user,cm.partner.role user,model_cm_partner_role,group_cm_user,1,0,0,0
+access_cm_partner_role_manager,cm.partner.role manager,model_cm_partner_role,group_cm_manager,1,1,1,1
+access_cm_res_partner_manager,res.partner cm manager,base.model_res_partner,group_cm_manager,1,1,1,0
+access_cm_paperless_doctype_user,cm.paperless.doctype user,model_cm_paperless_doctype,group_cm_user,1,0,0,0
+access_cm_paperless_doctype_agent,cm.paperless.doctype agent,model_cm_paperless_doctype,group_cm_agent,1,1,1,0
+access_cm_paperless_doctype_manager,cm.paperless.doctype manager,model_cm_paperless_doctype,group_cm_manager,1,1,1,1
+access_cm_paperless_remark_line_agent,cm.paperless.remark.line agent,model_cm_paperless_remark_line,group_cm_agent,1,1,1,1
+access_cm_equipment_document_user,cm.equipment.document user,model_cm_equipment_document,group_cm_user,1,0,0,0
+access_cm_equipment_document_agent,cm.equipment.document agent,model_cm_equipment_document,group_cm_agent,1,1,1,0
+access_cm_equipment_document_manager,cm.equipment.document manager,model_cm_equipment_document,group_cm_manager,1,1,1,1

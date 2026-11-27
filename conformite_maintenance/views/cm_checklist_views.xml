@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cm_checklist_template_view_list" model="ir.ui.view">
+        <field name="name">cm.checklist.template.list</field>
+        <field name="model">cm.checklist.template</field>
+        <field name="arch" type="xml">
+            <list class="o_cm_view" string="Check-lists">
+                <field name="name"/>
+                <field name="point_count"/>
+                <field name="control_type_ids" widget="many2many_tags"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_checklist_template_view_form" model="ir.ui.view">
+        <field name="name">cm.checklist.template.form</field>
+        <field name="model">cm.checklist.template</field>
+        <field name="arch" type="xml">
+            <form class="o_cm_view" string="Check-list">
+                <sheet>
+                    <widget name="web_ribbon" title="Archivée" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="ex. Portes coupe-feu (contrôle interne)"/></h1>
+                    </div>
+                    <group>
+                        <field name="note"/>
+                        <field name="control_type_ids" widget="many2many_tags" readonly="1"/>
+                        <field name="active" invisible="1"/>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <control>
+                                <create name="add_line" string="Ajouter un point"/>
+                                <create name="add_section" string="Ajouter une section" context="{'default_display_type': 'line_section'}"/>
+                                <create name="add_note" string="Ajouter une note" context="{'default_display_type': 'line_note'}"/>
+                            </control>
+                            <field name="sequence" widget="handle"/>
+                            <field name="display_type" column_invisible="True"/>
+                            <field name="name"/>
+                            <field name="help" optional="show"/>
+                            <field name="required" invisible="display_type"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_checklist_template_action" model="ir.actions.act_window">
+        <field name="name">Check-lists (points à vérifier)</field>
+        <field name="res_model">cm.checklist.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Créer une check-list</p>
+            <p>Les points à vérifier sont copiés sur chaque intervention du type de contrôle lié, puis remplis
+                (conforme, non conforme, n.a.). Un point non conforme crée une remarque.</p>
+        </field>
+    </record>
+</odoo>

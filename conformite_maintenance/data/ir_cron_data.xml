@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="ir_cron_update_states" model="ir.cron">
+        <field name="name">Conformité : mise à jour des échéances</field>
+        <field name="model_id" ref="model_cm_element"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_update_states()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now() + relativedelta(days=1)).strftime('%Y-%m-%d 04:00:00')"/>
+    </record>
+
+    <record id="ir_cron_paperless_sync" model="ir.cron">
+        <field name="name">Conformité : synchronisation Paperless-ngx</field>
+        <field name="model_id" ref="model_cm_paperless_document"/>
+        <field name="state">code</field>
+        <field name="code">env['cm.paperless']._cm_sync()</field>
+        <field name="interval_number">15</field>
+        <field name="interval_type">minutes</field>
+    </record>
+</odoo>

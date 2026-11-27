@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_fire_file" model="report.paperformat">
+        <field name="name">Dossier pompier (A4, marges réduites)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">12</field>
+        <field name="margin_bottom">12</field>
+        <field name="margin_left">12</field>
+        <field name="margin_right">12</field>
+        <field name="header_spacing">0</field>
+        <field name="header_line" eval="False"/>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_fire_file" model="ir.actions.report">
+        <field name="name">Dossier pompier</field>
+        <field name="model">cm.building</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">conformite_maintenance.report_fire_file</field>
+        <field name="report_file">conformite_maintenance.report_fire_file</field>
+        <field name="print_report_name">'Dossier pompier - %s' % object.name</field>
+        <field name="paperformat_id" ref="paperformat_fire_file"/>
+    </record>
+
+    <template id="report_fire_file">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="building">
+                <t t-set="info" t-value="content[building.id]"/>
+                <t t-call="web.basic_layout">
+                    <div class="page" style="font-family: Roboto, Helvetica, Arial, sans-serif; color: #1F2A30;">
+                        <!-- Page de garde -->
+                        <div style="background: #276577; color: #FFFFFF; padding: 28px 32px;">
+                            <img t-if="building.company_id.logo" t-att-src="image_data_uri(building.company_id.logo)"
+                                 style="max-height: 70px; background: #FFFFFF; padding: 4px; border-radius: 4px;"/>
+                            <div style="margin-top: 12px; font-size: 13px; letter-spacing: 0.04em;">
+                                <span t-out="(building.company_id.name or '').upper()"/>
+                            </div>
+                            <div style="font-size: 12px; margin-top: 4px;">
+                                Situation au <span t-out="today.strftime('%d/%m/%Y')"/>
+                            </div>
+                        </div>
+                        <div style="padding: 120px 32px 0;">
+                            <div style="font-size: 15px; color: #276577; font-weight: bold; letter-spacing: 0.04em;">DOSSIER DE PRÉVENTION INCENDIE</div>
+                            <h1 style="font-size: 40px; margin: 10px 0; color: #123E4A;" t-out="building.name"/>
+                            <div style="font-size: 18px;" t-out="building.address"/>
+                            <div style="font-size: 14px; color: #4F5B62;" t-out="building.usage"/>
+                        </div>
+                        <table style="width: 100%; margin-top: 60px; border-collapse: separate; border-spacing: 12px 0;">
+                            <tr>
+                                <td style="border: 1px solid #D5DBDE; padding: 14px; width: 33%;">
+                                    <div style="font-size: 12px; color: #4F5B62;">Éléments valides</div>
+                                    <div style="font-size: 22px; font-weight: bold;">
+                                        <span t-out="info['valid_count']"/> / <span t-out="info['applicable_count']"/>
+                                    </div>
+                                </td>
+                                <td style="border: 1px solid #D5DBDE; padding: 14px; width: 33%;">
+                                    <div style="font-size: 12px; color: #4F5B62;">Prochaine échéance</div>
+                                    <div style="font-size: 22px; font-weight: bold;"
+                                         t-out="building.next_due_date and building.next_due_date.strftime('%d/%m/%Y') or '–'"/>
+                                </td>
+                                <td style="border: 1px solid #D5DBDE; padding: 14px; width: 33%;">
+                                    <div style="font-size: 12px; color: #4F5B62;">Remarques ouvertes</div>
+                                    <div style="font-size: 22px; font-weight: bold;" t-out="len(info['open_remarks'])"/>
+                                </td>
+                            </tr>
+                        </table>
+                        <div style="padding: 40px 32px 0; font-size: 13px; line-height: 1.8;">
+                            <div>Responsable du bâtiment : <span t-out="building.manager_id.name or '–'"/></div>
+                        </div>
+
+                        <!-- Sommaire -->
+                        <div style="page-break-before: always;"/>
+                        <h2 style="color: #123E4A; border-bottom: 3px solid #276577; padding-bottom: 6px;">Sommaire</h2>
+                        <div style="font-size: 12px; color: #4F5B62; margin-bottom: 10px;">
+                            <span t-out="building.name"/> · situation au <span t-out="today.strftime('%d/%m/%Y')"/>
+                        </div>
+                        <table class="table table-sm" style="font-size: 11px; width: 100%;">
+                            <thead>
+                                <tr style="background: #EEF3F4;">
+                                    <th>Annexe</th>
+                                    <th>Élément</th>
+                                    <th>Vise</th>
+                                    <th>Intervention du</th>
+                                    <th>Par</th>
+                                    <th>Valide jusqu'au</th>
+                                    <th>État</th>
+                                    <th>Page</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="info['lines']" t-as="line">
+                                    <t t-set="element" t-value="line['element']"/>
+                                    <t t-set="control" t-value="line['control']"/>
+                                    <td t-out="line['annex'] or '–'"/>
+                                    <td><strong t-out="element.control_type_id.name"/></td>
+                                    <td>
+                                        <t t-if="element.equipment_id">
+                                            <span t-out="element.equipment_id.name"/>
+                                            <t t-if="element.quantity &gt; 1"> (<span t-out="element.quantity"/>)</t>
+                                        </t>
+                                        <t t-else="">Bâtiment</t>
+                                    </td>
+                                    <td t-out="control and control.date.strftime('%d/%m/%Y') or '–'"/>
+                                    <td t-out="control and (control.provider_id.name or control.user_id.name) or '–'"/>
+                                    <td t-out="element.valid_until and element.valid_until.strftime('%d/%m/%Y') or '–'"/>
+                                    <td t-out="dict(element._fields['state'].selection).get(element.state)"/>
+                                    <td t-out="pages.get(str(element.id), '')"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <t t-if="info['open_remarks']">
+                            <h4 style="color: #123E4A; margin-top: 18px;">Remarques ouvertes</h4>
+                            <ul style="font-size: 11.5px;">
+                                <li t-foreach="info['open_remarks']" t-as="remark">
+                                    <span t-out="remark.name"/> —
+                                    <span t-out="remark.control_type_id.name"/>
+                                    <t t-if="remark.deadline">, à lever pour le <span t-out="remark.deadline.strftime('%d/%m/%Y')"/></t>
+                                </li>
+                            </ul>
+                        </t>
+                        <t t-if="info['not_applicable']">
+                            <h4 style="color: #123E4A; margin-top: 18px;">Non applicable</h4>
+                            <ul style="font-size: 11.5px;">
+                                <li t-foreach="info['not_applicable']" t-as="element">
+                                    <span t-out="element.control_type_id.name"/> : <span t-out="element.na_reason"/>
+                                </li>
+                            </ul>
+                        </t>
+                        <p style="font-size: 10.5px; color: #4F5B62; margin-top: 18px;">
+                            Les rapports suivent dans l'ordre des annexes.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cm_building_profile_view_list" model="ir.ui.view">
+        <field name="name">cm.building.profile.list</field>
+        <field name="model">cm.building.profile</field>
+        <field name="arch" type="xml">
+            <list class="o_cm_view" string="Profils de bâtiment">
+                <header>
+                    <button name="action_generate_elements" type="object" string="Créer les contrôles manquants"/>
+                </header>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="control_type_ids" widget="many2many_tags"/>
+                <field name="building_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_building_profile_view_form" model="ir.ui.view">
+        <field name="name">cm.building.profile.form</field>
+        <field name="model">cm.building.profile</field>
+        <field name="arch" type="xml">
+            <form class="o_cm_view" string="Profil de bâtiment">
+                <header>
+                    <button name="action_generate_elements" type="object" string="Créer les contrôles manquants"
+                            class="btn-primary" help="Crée les contrôles manquants dans les bâtiments de ce profil (ne supprime rien)."/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archivé" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="ex. École"/></h1>
+                    </div>
+                    <group>
+                        <field name="building_count"/>
+                        <field name="note"/>
+                        <field name="active" invisible="1"/>
+                    </group>
+                    <separator string="Documents exigés"/>
+                    <field name="control_type_ids">
+                        <list>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="target"/>
+                            <field name="periodicity"/>
+                            <field name="periodicity_unit"/>
+                            <field name="in_fire_file"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_building_profile_action" model="ir.actions.act_window">
+        <field name="name">Profils de bâtiment (documents exigés)</field>
+        <field name="res_model">cm.building.profile</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Créer un profil</p>
+            <p>Un profil liste les contrôles exigés pour un type de bâtiment (école, salle, dépôt…).
+                Un bâtiment sans profil reçoit tous les types de contrôle actifs.</p>
+        </field>
+    </record>
+</odoo>
