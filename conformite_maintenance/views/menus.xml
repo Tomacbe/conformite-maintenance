@@ -33,6 +33,12 @@
               action="cm_control_action" sequence="40"/>
     <menuitem id="menu_cm_controls_proposed" name="Interventions à valider" parent="menu_cm_conformity"
               action="cm_control_action_proposed" sequence="45" groups="group_cm_agent"/>
+    <menuitem id="menu_cm_college_reports" name="Rapports au collège" parent="menu_cm_conformity"
+              action="cm_college_report_action" sequence="50"/>
+    <menuitem id="menu_cm_snapshots" name="Historique de conformité" parent="menu_cm_conformity"
+              action="cm_compliance_snapshot_action" sequence="55"/>
+    <menuitem id="menu_cm_snapshot_lines" name="Historique par bâtiment" parent="menu_cm_conformity"
+              action="cm_compliance_snapshot_line_action" sequence="56"/>
 
     <menuitem id="menu_cm_patrimoine" name="Patrimoine" parent="menu_cm_root" sequence="20"/>
     <menuitem id="menu_cm_patrimoine_page" name="Bâtiments et équipements" parent="menu_cm_patrimoine"
@@ -41,7 +47,7 @@
               action="cm_building_action" sequence="10"/>
     <menuitem id="menu_cm_equipments" name="Liste des équipements" parent="menu_cm_patrimoine"
               action="cm_equipment_action" sequence="20"/>
-    <menuitem id="menu_cm_equipment_documents" name="Contrats et documents" parent="menu_cm_patrimoine"
+    <menuitem id="menu_cm_equipment_documents" name="Modes d'emploi et documents" parent="menu_cm_patrimoine"
               action="cm_equipment_document_action" sequence="25"/>
     <menuitem id="menu_cm_import" name="Générer le patrimoine" parent="menu_cm_patrimoine"
               action="cm_patrimoine_import_action" sequence="30" groups="group_cm_manager"/>
@@ -54,6 +60,18 @@
     <menuitem id="menu_cm_remark_by_equipment" name="Suivi par équipement" parent="menu_cm_remarks"
               action="cm_remark_action_by_equipment" sequence="30"/>
 
+    <!-- Maintenance : une liste dans le menu, pas de deuxième bandeau -->
+    <menuitem id="menu_cm_maintenance" name="Maintenance" parent="menu_cm_root" sequence="35"/>
+    <menuitem id="menu_cm_repairs" name="Dépannages" parent="menu_cm_maintenance"
+              action="cm_repair_action" sequence="10"/>
+    <menuitem id="menu_cm_contracts" name="Contrats de maintenance" parent="menu_cm_maintenance"
+              action="cm_contract_action" sequence="20"/>
+    <menuitem id="menu_cm_budget" name="Suivi budgétaire" parent="menu_cm_maintenance"
+              action="cm_budget_line_action" sequence="30"/>
+    <menuitem id="menu_cm_phone_lines" name="Lignes téléphoniques" parent="menu_cm_maintenance"
+              action="cm_phone_line_action" sequence="40"/>
+    <menuitem id="menu_cm_missing_lines" name="Équipements sans ligne connue" parent="menu_cm_maintenance"
+              action="cm_equipment_missing_line_action" sequence="45"/>
 
     <menuitem id="menu_cm_paperless_documents" name="Paperless" parent="menu_cm_root"
               action="cm_paperless_document_action" sequence="40" groups="group_cm_agent"/>
@@ -72,6 +90,10 @@
               action="cm_building_profile_action" sequence="30"/>
     <menuitem id="menu_cm_partner_roles" name="Types de contact" parent="menu_cm_config"
               action="cm_partner_role_action" sequence="35"/>
+    <menuitem id="menu_cm_budget_articles" name="Articles budgétaires" parent="menu_cm_config"
+              action="cm_budget_article_action" sequence="38"/>
+    <menuitem id="menu_cm_budget_import" name="Importer le budget (Excel)" parent="menu_cm_config"
+              action="cm_budget_import_action" sequence="39"/>
     <menuitem id="menu_cm_categories" name="Catégories d'équipement" parent="menu_cm_config"
               action="cm_equipment_category_action" sequence="40"/>
 </odoo>

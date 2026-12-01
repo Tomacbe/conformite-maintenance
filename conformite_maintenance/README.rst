@@ -68,9 +68,15 @@ Fonctions :
    Paperless du bâtiment, aperçu des preuves.
 -  **Dossier pompier** : page de garde, sommaire avec numéros de page, puis les rapports
    fusionnés (ou la fiche d'intervention pour les contrôles internes).
+-  **Rapport au collège** : état de conformité de tout le parc, sans les pièces
+   justificatives : taux de conformité et son évolution sur le trimestre, situation par
+   bâtiment, points d'attention, remarques en retard, échéances du trimestre suivant.
+-  **Historique de conformité** : l'état du parc est gardé à la fin de chaque trimestre et à
+   chaque rapport, par bâtiment, pour suivre l'évolution dans le temps.
 -  **Paperless-ngx** : les documents classés dans Paperless (bâtiment, équipement, type de
    contrôle) arrivent dans Odoo, sont reconnus et rattachés au bon contrôle ; plusieurs
-   documents à la même date forment une seule intervention. Aperçu et vignettes servis par
+   documents à la même date forment une seule intervention. Les documents étiquetés
+   « Contrat » ou « Documentation » vont dans les contrats et documents de l'équipement. Aperçu et vignettes servis par
    Odoo (le jeton Paperless reste sur le serveur).
 -  **Accueil** : les utilisateurs de l'app arrivent sur le tableau de conformité.
 
@@ -143,6 +149,12 @@ il est écrit dans Paperless au rattachement.
 
 Classement automatique d'un document lu dans Paperless :
 
+-  étiquette **Contrat** (contrat de maintenance) ou **Documentation** (mode d'emploi, fiche
+   technique, certificat) → jamais d'intervention : le document devient un contrat ou un
+   document de l'équipement reconnu (**Rattaché**), ou reste **À rattacher** tant que
+   l'équipement n'est pas choisi. Pour un contrat, « Date de prestation » = début et
+   « Valide jusqu'au » = fin. Les deux étiquettes sont créées par « Envoyer les listes à
+   Paperless » et se renomment dans les réglages ;
 -  aucun bâtiment ni équipement reconnu → **Ignoré** (simple document Paperless) ;
 -  bâtiment ou équipement reconnu → **À rattacher** (bâtiment et équipement pré-remplis) ;
 -  contrôle trouvé (type de contrôle et/ou équipement) et type de document suivi →
@@ -168,7 +180,9 @@ Utilisation
 5. **Paperless** : liste avec cases à cocher (états, bâtiments, types de document), statut
    du contrôle et intervention existante. Choisir le contrôle, corriger la date et le
    prochain contrôle, noter le résultat et les remarques du rapport, puis « Rattacher ».
-   « Ignorer (non avenu) » écarte un document, même déjà rattaché.
+   « Ignorer (non avenu) » écarte un document, même déjà rattaché. Un contrat ou une
+   documentation (étiquette Paperless) se rattache à l'équipement : « Rattacher à
+   l'équipement ».
 6. **Remarques** : tableau par état, suivi par prestataire ou par équipement. Pour un
    rapport : cocher les remarques, Imprimer › « Remarques par prestataire » ou « par
    équipement ». « Lever » demande ce qui a été fait et par qui.
@@ -176,6 +190,11 @@ Utilisation
    fiches techniques, mode d'emploi, avec pièce jointe et aperçu.
 8. **Dossier pompier** : bouton « Télécharger le dossier pompier » sur la fiche du bâtiment.
    Chaque dossier généré est gardé dans la discussion du bâtiment.
+9. **Conformité › Rapports au collège** : choisir la période (trimestre écoulé par défaut),
+   écrire au besoin un message au collège, puis « Générer le rapport (PDF) ». La situation
+   en fin de période est comparée à celle de la fin du trimestre précédent. Chaque PDF est
+   gardé dans la discussion du rapport. **Historique de conformité** montre l'état du parc à
+   chaque fin de trimestre (liste, graphique, détail par bâtiment).
 
 Limites connues / feuille de route
 ==================================
@@ -187,6 +206,12 @@ Limites connues / feuille de route
 -  Module pont FACILITY : bâtiment ↔ # lieu, remarque → demande de travaux.
 -  Paperless : champ « Équipement » en liste alimentée par Odoo (aujourd'hui texte libre) ;
    factures (type « Facture ») vers les marchés.
+-  Rapport au collège : les situations passées sans clôture trimestrielle enregistrée sont
+   reconstituées à partir des interventions ; les statuts forcés et « non applicable » y
+   sont repris tels qu'aujourd'hui. L'historique devient exact à partir de la première
+   clôture automatique.
+-  Paperless : contrats et documentation rattachés à un équipement (pas encore au bâtiment
+   seul).
 -  Agents : ajout des contrats et documents directement depuis la fiche équipement.
 -  Valider la liste des types de contrôle et leurs périodicités avec le conseiller en
    prévention et la zone de secours.

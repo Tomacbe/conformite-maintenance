@@ -42,6 +42,23 @@
                                     <field name="cm_paperless_tag"/>
                                 </div>
                                 <div class="row mt-1">
+                                    <label for="cm_paperless_tag_contract" class="col-lg-4 o_light_label"/>
+                                    <field name="cm_paperless_tag_contract"/>
+                                </div>
+                                <div class="row mt-1">
+                                    <label for="cm_paperless_tag_documentation" class="col-lg-4 o_light_label"/>
+                                    <field name="cm_paperless_tag_documentation"/>
+                                </div>
+                                <div class="row mt-1">
+                                    <label for="cm_paperless_tag_repair" class="col-lg-4 o_light_label"/>
+                                    <field name="cm_paperless_tag_repair"/>
+                                </div>
+                                <div class="text-muted small mt-1">
+                                    Un document étiqueté « Contrat », « Documentation » ou « Dépannage » dans
+                                    Paperless devient un contrat, un document ou un dépannage de l'équipement,
+                                    jamais une intervention de contrôle.
+                                </div>
+                                <div class="row mt-1">
                                     <label for="cm_paperless_write_back" class="col-lg-4 o_light_label"/>
                                     <field name="cm_paperless_write_back" widget="radio" options="{'horizontal': true}"/>
                                 </div>

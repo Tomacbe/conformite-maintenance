@@ -52,6 +52,24 @@ class CmPaperless(models.AbstractModel):
         ]
 
     @api.model
+    def _cm_kind_tags(self):
+        """Étiquettes Paperless qui désignent un contrat ou de la documentation d'équipement."""
+        return {
+            "contract": self._cm_param("tag_contract", "Contrat"),
+            "documentation": self._cm_param("tag_documentation", "Documentation"),
+            "repair": self._cm_param("tag_repair", "Dépannage"),
+        }
+
+    @api.model
+    def _cm_kind(self, tags_value):
+        """« control » (rapport de contrôle), « contract », « documentation » ou « repair »."""
+        tags = {normalize(tag) for tag in (tags_value or "").split(",") if tag.strip()}
+        for kind, tag in self._cm_kind_tags().items():
+            if tag and normalize(tag) in tags:
+                return kind
+        return "control"
+
+    @api.model
     def _cm_request(self, method, path, **kwargs):
         base = self._cm_param("url").rstrip("/")
         if not base:
@@ -131,8 +149,10 @@ class CmPaperless(models.AbstractModel):
         def field(key, default):
             return custom.get(normalize(self._cm_param(key, default)), "")
 
+        tags = [self._cm_name("tags", tag_id, cache) for tag_id in doc.get("tags") or []]
         return {
             "paperless_id": doc["id"],
+            "tags_value": ", ".join(tag for tag in tags if tag),
             "title": doc.get("title") or "",
             "created_date": (doc.get("created") or "")[:10] or False,
             "document_type_name": self._cm_name("document_types", doc.get("document_type"), cache),
@@ -155,7 +175,7 @@ class CmPaperless(models.AbstractModel):
         if record and (record.state == "linked" or record.ignore_manual):
             record.write(values)
             return record
-        values.update(state="to_link", match_note=False)
+        values.update(state="to_link", match_note=False, kind=self._cm_kind(values.get("tags_value")))
         if record:
             record.write(values)
         else:
@@ -407,6 +427,11 @@ class CmPaperless(models.AbstractModel):
         lines.append(_("Type de document « %s » : %s", doc_type, _("créé") if created else _("déjà présent")))
         _record, created = self._cm_ensure_named("tags", self._cm_param("tag", "Conformité"), {"matching_algorithm": 0})
         lines.append(_("Étiquette « %s » : %s", self._cm_param("tag", "Conformité"), _("créée") if created else _("déjà présente")))
+        for tag_name in self._cm_kind_tags().values():
+            if not tag_name:
+                continue
+            _record, created = self._cm_ensure_named("tags", tag_name, {"matching_algorithm": 0})
+            lines.append(_("Étiquette « %s » : %s", tag_name, _("créée") if created else _("déjà présente")))
         for key, default, data_type, labels in (
             ("field_building", "Bâtiment", "select", [self._cm_building_label(b) for b in buildings]),
             ("field_element", "Élément", "select", [self._cm_type_label(t) for t in types]),
@@ -481,6 +506,41 @@ class CmPaperless(models.AbstractModel):
         return True
 
     @api.model
+    def _cm_write_back_equipment_document(self, document):
+        """Contrat, documentation ou dépannage rattaché : bâtiment, équipement, société dans Paperless."""
+        if self._cm_param("write_back", "yes") != "yes" or not document.paperless_document_id:
+            return False
+        doc_id = document.paperless_document_id
+        if document._name == "maintenance.request":
+            building, equipment, partner = (
+                document.cm_building_id, document.equipment_id, document.cm_partner_id
+            )
+        else:
+            building, equipment, partner = document.building_id, document.equipment_id, document.partner_id
+        defs = self._cm_custom_field_defs()
+        values = {}
+        wanted = (
+            ("field_building", "Bâtiment", self._cm_building_label(building) if building else False),
+            ("field_equipment", "Équipement", equipment.name or False),
+        )
+        for key, default, value in wanted:
+            definition = self._cm_field_by_name(defs, self._cm_param(key, default))
+            if not definition or not value:
+                continue
+            if definition.get("data_type") == "select":
+                value = self._cm_option_id(definition, value)
+                if not value:
+                    continue
+            values[str(definition["id"])] = value
+        if values:
+            self._cm_bulk_edit(doc_id, "modify_custom_fields",
+                               {"add_custom_fields": values, "remove_custom_fields": []})
+        if partner:
+            correspondent_id, _created = self._cm_ensure_correspondent(partner)
+            self._cm_bulk_edit(doc_id, "set_correspondent", {"correspondent": correspondent_id})
+        return True
+
+    @api.model
     def _cm_bulk_edit(self, doc_id, method, parameters):
         return self._cm_request(
             "POST",
@@ -490,6 +550,13 @@ class CmPaperless(models.AbstractModel):
 
     @api.model
     def _cm_safe_write_back(self, control):
+        if control._name in ("cm.equipment.document", "cm.contract", "maintenance.request"):
+            try:
+                return self._cm_write_back_equipment_document(control)
+            except UserError as error:
+                _logger.warning("Paperless : classement du document %s impossible : %s",
+                                control.paperless_document_id, error)
+                return False
         try:
             return self._cm_write_back(control)
         except UserError as error:

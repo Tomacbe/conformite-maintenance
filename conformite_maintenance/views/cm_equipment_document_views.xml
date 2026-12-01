@@ -50,6 +50,8 @@
                             <field name="file_is_pdf" invisible="1"/>
                             <field name="file_is_image" invisible="1"/>
                             <field name="file" filename="file_name"/>
+                            <field name="paperless_document_id" invisible="not paperless_document_id" readonly="1"/>
+                            <field name="paperless_url" widget="url" invisible="not paperless_url"/>
                         </group>
                     </group>
                     <field name="note" placeholder="Fréquence des visites, contenu du contrat, contact…"/>

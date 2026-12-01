@@ -347,3 +347,96 @@ class TestPaperlessCorrespondents(CmCommon):
         document = self.env["cm.paperless.document"].search([("paperless_id", "=", 60)])
         self.assertEqual(document.partner_id, self.pro)
         self.assertEqual(document.control_id.provider_id, self.pro)
+
+
+@tagged("post_install", "-at_install")
+class TestPaperlessEquipmentDocuments(CmCommon):
+    """Documents étiquetés « Contrat » ou « Documentation » : vers l'équipement, pas d'intervention."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        params = cls.env["ir.config_parameter"].sudo()
+        for key, value in {"enabled": "True", "url": "https://paperless.test", "token": "t"}.items():
+            params.set_param("conformite_maintenance.paperless_" + key, value)
+        cls.extinctor = cls.env["res.partner"].create({"name": "Extinctor SRL", "is_company": True})
+
+    def _fake(self):
+        fake = FakePaperless()
+        fake.named["tags"] = {5: "Contrat", 6: "Documentation"}
+        fake.fields.append({"id": 4, "name": "Équipement", "data_type": "string", "extra_data": {}})
+        fake.fields.append({"id": 5, "name": "Valide jusqu'au", "data_type": "date", "extra_data": {}})
+        return fake
+
+    def _add(self, fake, doc_id, tag_id, equipment="Extincteurs RDC", title=None, valid_until=None):
+        fake.add(doc_id, "BT", "abc")  # type « Rapport de contrôle » et élément renseigné : ignorés
+        doc = fake.documents[doc_id]
+        doc["tags"] = [tag_id]
+        if title:
+            doc["title"] = title
+        if equipment:
+            doc["custom_fields"].append({"field": 4, "value": equipment})
+        if valid_until:
+            doc["custom_fields"].append({"field": 5, "value": valid_until})
+
+    def test_contract_and_documentation(self):
+        fake = self._fake()
+        self._add(fake, 70, 5, title="Contrat d'entretien extincteurs", valid_until="2029-12-31")
+        self._add(fake, 71, 6, title="Fiche technique extincteur P6")
+        self._add(fake, 72, 6, equipment=None, title="Mode d'emploi centrale")
+        controls_before = self.env["cm.control"].search_count([])
+        with patch(REQUEST, side_effect=fake):
+            self.env["cm.paperless"]._cm_sync()
+        self.assertEqual(self.env["cm.control"].search_count([]), controls_before,
+                         "Aucune intervention pour un contrat ou une documentation.")
+        Document = self.env["cm.paperless.document"]
+
+        contract = Document.search([("paperless_id", "=", 70)])
+        self.assertEqual(contract.kind, "contract")
+        self.assertEqual(contract.state, "linked")
+        maintenance_contract = contract.contract_id
+        self.assertEqual(maintenance_contract.equipment_ids, self.equipment)
+        self.assertEqual(maintenance_contract.partner_id, self.extinctor)
+        self.assertEqual(str(maintenance_contract.date_start), "2026-11-02")
+        self.assertEqual(str(maintenance_contract.date_end), "2029-12-31")
+        self.assertEqual(maintenance_contract.paperless_document_id, 70)
+        self.assertTrue(maintenance_contract.message_main_attachment_id)
+        self.assertIn(maintenance_contract, self.equipment.cm_contract_ids)
+        self.assertFalse(contract.element_id)
+        self.assertFalse(contract.equipment_document_id)
+
+        datasheet = Document.search([("paperless_id", "=", 71)])
+        self.assertEqual(datasheet.kind, "documentation")
+        self.assertEqual(datasheet.equipment_document_id.doc_type, "datasheet")
+
+        manual = Document.search([("paperless_id", "=", 72)])
+        self.assertEqual(manual.state, "to_link", "Pas d'équipement reconnu : à choisir.")
+        self.assertEqual(manual.building_id, self.building)
+        self.assertIn("équipement", manual.match_note)
+        manual.equipment_id = self.equipment
+        with patch(REQUEST, side_effect=fake):
+            manual.action_link()
+        self.assertEqual(manual.state, "linked")
+        self.assertEqual(manual.equipment_document_id.doc_type, "manual")
+
+        # Une nouvelle synchronisation ne crée rien de plus.
+        count = self.env["cm.equipment.document"].search_count([])
+        contracts = self.env["cm.contract"].search_count([])
+        with patch(REQUEST, side_effect=fake):
+            self.env["cm.paperless"]._cm_sync()
+        self.assertEqual(self.env["cm.equipment.document"].search_count([]), count)
+        self.assertEqual(self.env["cm.contract"].search_count([]), contracts)
+
+        # Non avenu : le contrat créé depuis Paperless est retiré.
+        contract.action_ignore()
+        self.assertFalse(maintenance_contract.exists())
+        self.assertEqual(contract.state, "ignored")
+
+    def test_push_lists_creates_tags(self):
+        fake = FakePaperless()
+        with patch(REQUEST, side_effect=fake):
+            message = self.env["cm.paperless"].cm_push_lists()
+        self.assertIn("Contrat", fake.named["tags"].values())
+        self.assertIn("Documentation", fake.named["tags"].values())
+        self.assertIn("Documentation", message)
+        self.assertIn("Dépannage", fake.named["tags"].values())

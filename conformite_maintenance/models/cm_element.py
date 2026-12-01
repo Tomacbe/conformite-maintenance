@@ -151,6 +151,37 @@ class CmElement(models.Model):
             else:
                 element.state = "valid"
 
+    def _cm_state_at(self, date):
+        """État du contrôle à une date passée, reconstitué à partir des interventions.
+
+        Aujourd'hui (ou plus tard) : l'état calculé. Avant : la dernière intervention
+        réalisée à cette date et sa validité. « Non applicable » et les statuts forcés
+        sont repris tels qu'ils sont aujourd'hui (leur historique n'est pas daté).
+        """
+        self.ensure_one()
+        if date >= fields.Date.context_today(self):
+            return self.state, self.valid_until
+        if self.not_applicable:
+            return "na", False
+        if self.manual_state:
+            return self.manual_state, self.valid_until
+        done = self.control_ids.filtered(
+            lambda c: c.state == "done" and c.date and c.date <= date
+        ).sorted(lambda c: (c.date, c.id))
+        control = done[-1:]
+        if not control:
+            return "missing", False
+        valid_until = control.valid_until
+        if control.result == "ko":
+            return "ko", valid_until
+        if not valid_until:
+            return "valid", False
+        if valid_until < date:
+            return "expired", valid_until
+        if valid_until <= date + timedelta(days=self.control_type_id.alert_days):
+            return "soon", valid_until
+        return "valid", valid_until
+
     def _compute_days_left(self):
         today = fields.Date.context_today(self)
         labels = {"valid": "OK", "expired": "Exp.", "ko": "NC", "missing": "Manq.", "na": "n.a."}

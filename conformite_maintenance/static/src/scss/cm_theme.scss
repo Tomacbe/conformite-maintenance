@@ -197,3 +197,61 @@ $cm-states: (
     }
     input[type="radio"]:focus-visible + label { outline: 2px solid $cm-teal-dark; outline-offset: 2px; }
 }
+
+// Fiche équipement (volet Maintenance) : indicateurs à gauche, fiches à droite
+.o_cm_equipment_sheet {
+    .o_cm_kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+    .o_cm_kpi {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        background: #fff;
+        border: 1px solid $cm-line;
+        border-radius: 8px;
+        padding: 12px 16px;
+        .o_cm_kpi_label { font-size: 13px; color: $cm-muted; }
+        .o_cm_kpi_value { font-size: 24px; font-weight: 500; line-height: 1.2; }
+        .o_cm_kpi_small { font-size: 16px; }
+        .o_cm_kpi_sub { font-size: 13px; color: $cm-muted; }
+    }
+    // Deux colonnes qui passent l'une sous l'autre quand la fiche est étroite (chatter à côté)
+    .o_cm_two_cols {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+    }
+    .o_cm_main_col { flex: 999 1 480px; min-width: 0; }
+    .o_cm_side {
+        flex: 1 1 320px;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .o_cm_side_card {
+        background: #fff;
+        border: 1px solid $cm-line;
+        border-radius: 8px;
+        padding: 14px 16px;
+        > h2 { font-size: 16px; font-weight: 500; margin: 0 0 8px; color: $cm-ink; }
+        .o_group { margin: 0; }
+        // Étiquette au-dessus de la valeur : la valeur garde toute la largeur de la fiche
+        .o_inner_group {
+            margin: 0;
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) !important;
+            > .o_wrap_field, > div { display: block !important; width: 100% !important; }
+        }
+        .o_cell { width: 100% !important; max-width: 100% !important; }
+        .o_wrap_label, .o_cell.o_wrap_label {
+            padding-bottom: 0 !important;
+            label { font-weight: 400; color: $cm-muted; font-size: 13px; margin: 6px 0 0; }
+        }
+    }
+}

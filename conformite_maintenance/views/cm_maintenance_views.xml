@@ -1,0 +1,661 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Commune de Rixensart
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<!-- Volet Maintenance : dépannages, contrats de maintenance, budget, lignes téléphoniques -->
+<odoo>
+    <!-- ================================================================== -->
+    <!-- Dépannages (demandes de maintenance correctives)                   -->
+    <!-- ================================================================== -->
+    <record id="cm_repair_view_list" model="ir.ui.view">
+        <field name="name">maintenance.request.list.cm.repair</field>
+        <field name="model">maintenance.request</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list class="o_cm_view" string="Dépannages" default_order="request_date desc">
+                <field name="request_date" string="Date"/>
+                <field name="name" string="Intervention"/>
+                <field name="equipment_id"/>
+                <field name="cm_building_id" optional="show"/>
+                <field name="category_id" optional="hide"/>
+                <field name="cm_partner_id" optional="show"/>
+                <field name="cm_coverage" widget="badge" optional="show"
+                       decoration-success="cm_coverage == 'full'"
+                       decoration-info="cm_coverage == 'labour'"
+                       decoration-warning="cm_coverage == 'out'"/>
+                <field name="analytic_distribution" widget="analytic_distribution" optional="show"
+                       string="Article budgétaire"/>
+                <field name="cm_amount" sum="Total" optional="show"/>
+                <field name="cm_expense_state" widget="badge" optional="show"
+                       decoration-warning="cm_expense_state == 'committed'"
+                       decoration-success="cm_expense_state == 'invoiced'"/>
+                <field name="stage_id" optional="hide"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_repair_view_form" model="ir.ui.view">
+        <field name="name">maintenance.request.form.cm.repair</field>
+        <field name="model">maintenance.request</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <form class="o_cm_view" string="Dépannage">
+                <header>
+                    <field name="stage_id" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="maintenance_type" invisible="1"/>
+                    <field name="cm_building_id" invisible="1"/>
+                    <field name="paperless_document_id" invisible="1"/>
+                    <field name="message_main_attachment_id" invisible="1"/>
+                    <field name="message_attachment_count" invisible="1"/>
+                    <field name="report_upload_name" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_cm_open_contract" type="object" class="oe_stat_button"
+                                icon="fa-file-text-o" invisible="not cm_contract_id">
+                            <div class="o_stat_info"><span class="o_stat_text">Contrat</span></div>
+                        </button>
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="cm_source != 'paperless'">
+                        Créé depuis Paperless : complétez les pièces et le coût.
+                    </div>
+                    <div class="text-muted small mb-2">
+                        Un dépannage est une réparation : il est compté et chiffré sur l'équipement, mais
+                        il ne vaut pas attestation de conformité et ne change pas le « valide jusqu'au ».
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Ex. Remplacement batterie de la centrale"/></h1>
+                    </div>
+                    <group>
+                        <group string="Dépannage">
+                            <field name="equipment_id" required="1" options="{'no_create': True}"
+                                   domain="[('building_id', '!=', False)]"/>
+                            <field name="request_date" string="Date du dépannage"/>
+                            <field name="cm_partner_id"/>
+                            <field name="cm_contract_id" options="{'no_create': True}"/>
+                            <field name="cm_source" invisible="cm_source == 'manual'"/>
+                        </group>
+                        <group string="Dépense">
+                            <field name="analytic_distribution" widget="analytic_distribution"
+                                   string="Article budgétaire"
+                                   options="{'business_domain': 'general'}"/>
+                            <field name="cm_amount"/>
+                            <field name="cm_expense_state"/>
+                            <field name="cm_invoice_ref"/>
+                        </group>
+                    </group>
+                    <div class="mb-3">
+                        <div class="o_cm_glabel">Prise en charge par le contrat</div>
+                        <field name="cm_coverage" widget="radio" class="o_cm_segmented"
+                               options="{'horizontal': true}"/>
+                    </div>
+                    <notebook>
+                        <page string="Pièces et coûts" name="lines">
+                            <field name="cm_line_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="part_id" optional="show" options="{'no_create': True}"/>
+                                    <field name="name"/>
+                                    <field name="reference"/>
+                                    <field name="quantity"/>
+                                    <field name="price_unit"/>
+                                    <field name="subtotal" sum="Total HTVA"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Ce qui a été fait" name="description">
+                            <field name="description" placeholder="Constat, intervention, test…"/>
+                        </page>
+                        <page string="Documents Paperless" name="paperless" invisible="not paperless_doc_ids">
+                            <field name="paperless_doc_ids" readonly="1">
+                                <list>
+                                    <field name="paperless_id"/>
+                                    <field name="title"/>
+                                    <field name="document_type_name"/>
+                                    <field name="date_value"/>
+                                    <field name="url" widget="url" string="Ouvrir"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                    <!-- Même gestion des pièces jointes que les interventions de contrôle -->
+                    <widget name="cm_attachment_preview" paperless_field="paperless_document_id"/>
+                    <div class="o_cm_dropzone">
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            <div class="flex-grow-1">
+                                <div class="fw-medium">Bon d'intervention (PDF ou photo)</div>
+                                <div class="text-muted small">Joint à la discussion du dépannage
+                                    (pièce jointe Odoo standard). Vous pouvez aussi le glisser dans la discussion.</div>
+                            </div>
+                            <field name="report_upload" filename="report_upload_name" nolabel="1"/>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center gap-3 mt-2">
+                            <div class="flex-grow-1 text-muted small">… ou un document Paperless « Dépannage »
+                                déjà importé :</div>
+                            <field name="paperless_pick_id" nolabel="1" options="{'no_create': True}"
+                                   placeholder="Document Paperless…" class="w-50"/>
+                        </div>
+                        <div class="mt-2" invisible="not paperless_url">
+                            <field name="paperless_url" widget="url" text="Ouvrir dans Paperless" nolabel="1"/>
+                        </div>
+                    </div>
+                </sheet>
+                <chatter reload_on_attachment="True"/>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_repair_view_search" model="ir.ui.view">
+        <field name="name">maintenance.request.search.cm.repair</field>
+        <field name="model">maintenance.request</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <search string="Dépannages">
+                <field name="name"/>
+                <field name="equipment_id"/>
+                <field name="cm_building_id"/>
+                <field name="cm_partner_id"/>
+                <field name="cm_contract_id"/>
+                <field name="analytic_distribution" string="Article budgétaire"/>
+                <field name="cm_invoice_ref"/>
+                <filter name="this_year" string="Cette année"
+                        domain="[('request_date', '&gt;=', (context_today() + relativedelta(month=1, day=1)).strftime('%Y-%m-%d'))]"/>
+                <filter name="last_12m" string="12 derniers mois"
+                        domain="[('request_date', '&gt;', (context_today() - relativedelta(months=12)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="committed" string="Dépense engagée" domain="[('cm_expense_state', '=', 'committed')]"/>
+                <filter name="invoiced" string="Facturée" domain="[('cm_expense_state', '=', 'invoiced')]"/>
+                <filter name="out_contract" string="Hors contrat" domain="[('cm_coverage', '=', 'out')]"/>
+                <separator/>
+                <filter name="from_paperless" string="Venus de Paperless" domain="[('cm_source', '=', 'paperless')]"/>
+                <group>
+                    <filter name="group_equipment" string="Équipement" context="{'group_by': 'equipment_id'}"/>
+                    <filter name="group_building" string="Bâtiment" context="{'group_by': 'cm_building_id'}"/>
+                    <filter name="group_partner" string="Prestataire" context="{'group_by': 'cm_partner_id'}"/>
+                    <filter name="group_category" string="Catégorie" context="{'group_by': 'category_id'}"/>
+                    <filter name="group_year" string="Exercice" context="{'group_by': 'request_date:year'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="cm_repair_view_pivot" model="ir.ui.view">
+        <field name="name">maintenance.request.pivot.cm.repair</field>
+        <field name="model">maintenance.request</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <pivot string="Dépannages" sample="1">
+                <field name="cm_building_id" type="row"/>
+                <field name="request_date" interval="year" type="col"/>
+                <field name="cm_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="cm_repair_view_graph" model="ir.ui.view">
+        <field name="name">maintenance.request.graph.cm.repair</field>
+        <field name="model">maintenance.request</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <graph string="Dépannages" type="bar" sample="1">
+                <field name="equipment_id"/>
+                <field name="cm_amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="cm_repair_action" model="ir.actions.act_window">
+        <field name="name">Dépannages</field>
+        <field name="res_model">maintenance.request</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="domain">[('cm_is_repair', '=', True)]</field>
+        <field name="context">{'default_maintenance_type': 'corrective'}</field>
+        <field name="search_view_id" ref="cm_repair_view_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('cm_repair_view_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('cm_repair_view_form')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('cm_repair_view_pivot')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('cm_repair_view_graph')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun dépannage</p>
+            <p>Un dépannage (remplacement de batterie, réparation…) est compté et chiffré sur l'équipement,
+                sans effet sur la conformité. Il arrive aussi de Paperless avec l'étiquette « Dépannage ».</p>
+        </field>
+    </record>
+
+    <!-- ================================================================== -->
+    <!-- Contrats de maintenance                                             -->
+    <!-- ================================================================== -->
+    <record id="cm_contract_view_list" model="ir.ui.view">
+        <field name="name">cm.contract.list</field>
+        <field name="model">cm.contract</field>
+        <field name="arch" type="xml">
+            <list class="o_cm_view" string="Contrats de maintenance"
+                  decoration-muted="state == 'expired'">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="reference" optional="show"/>
+                <field name="equipment_count" string="Équipements" optional="show"/>
+                <field name="date_start" optional="hide"/>
+                <field name="current_end" string="Fin"/>
+                <field name="renewal" optional="show"/>
+                <field name="notice_date"/>
+                <field name="analytic_distribution" widget="analytic_distribution" optional="show"
+                       string="Article budgétaire"/>
+                <field name="amount_annual" sum="Total" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'running'"
+                       decoration-danger="state in ('notice', 'expired')"
+                       decoration-info="state == 'future'"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_contract_view_form" model="ir.ui.view">
+        <field name="name">cm.contract.form</field>
+        <field name="model">cm.contract</field>
+        <field name="arch" type="xml">
+            <form class="o_cm_view" string="Contrat de maintenance">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="future,running,notice,expired"/>
+                </header>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="paperless_document_id" invisible="1"/>
+                    <field name="message_main_attachment_id" invisible="1"/>
+                    <field name="message_attachment_count" invisible="1"/>
+                    <field name="report_upload_name" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_repairs" type="object" class="oe_stat_button" icon="fa-wrench">
+                            <field name="repair_count" widget="statinfo" string="Dépannages"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archivé" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="alert alert-danger" role="alert" invisible="state != 'notice'">
+                        Préavis proche : résilier avant le <field name="notice_date" readonly="1" class="oe_inline"/>
+                        si le contrat ne doit pas continuer.
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Ex. Entretien des ascenseurs"/></h1>
+                    </div>
+                    <group>
+                        <group string="Contrat">
+                            <field name="partner_id"/>
+                            <field name="partner_phone" widget="phone" invisible="not partner_id"/>
+                            <field name="reference"/>
+                            <field name="amount_annual"/>
+                            <field name="billing"/>
+                            <field name="analytic_distribution" widget="analytic_distribution"
+                                   string="Article budgétaire"
+                                   options="{'business_domain': 'general'}"/>
+                        </group>
+                        <group string="Période et préavis">
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="renewal" widget="radio" options="{'horizontal': true}"/>
+                            <field name="renewal_months" invisible="renewal != 'tacit'"/>
+                            <field name="current_end" invisible="renewal != 'tacit'"/>
+                            <field name="notice_months"/>
+                            <field name="notice_date"/>
+                            <field name="alert_days"/>
+                        </group>
+                    </group>
+                    <group string="Ce qui est couvert">
+                        <field name="scope" nolabel="1" colspan="2"
+                               placeholder="Entretien préventif, dépannages en heures ouvrables, pièces exclues…"/>
+                    </group>
+                    <notebook>
+                        <page string="Équipements couverts" name="equipments">
+                            <field name="equipment_ids" options="{'no_create': True}">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="building_id"/>
+                                    <field name="category_id"/>
+                                    <field name="cm_repair_count_12m" string="Dépannages 12 mois"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="note">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                    <widget name="cm_attachment_preview" paperless_field="paperless_document_id"/>
+                    <div class="o_cm_dropzone">
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            <div class="flex-grow-1">
+                                <div class="fw-medium">Contrat signé, cahier des charges (PDF)</div>
+                                <div class="text-muted small">Joint à la discussion du contrat. Depuis Paperless :
+                                    étiquette « Contrat ».</div>
+                            </div>
+                            <field name="report_upload" filename="report_upload_name" nolabel="1"/>
+                        </div>
+                        <div class="mt-2" invisible="not paperless_url">
+                            <field name="paperless_url" widget="url" text="Ouvrir dans Paperless" nolabel="1"/>
+                        </div>
+                    </div>
+                </sheet>
+                <chatter reload_on_attachment="True"/>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_contract_view_search" model="ir.ui.view">
+        <field name="name">cm.contract.search</field>
+        <field name="model">cm.contract</field>
+        <field name="arch" type="xml">
+            <search string="Contrats de maintenance">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="reference"/>
+                <field name="equipment_ids"/>
+                <field name="analytic_distribution" string="Article budgétaire"/>
+                <filter name="to_watch" string="À surveiller (préavis, échus)"
+                        domain="[('state', 'in', ('notice', 'expired'))]"/>
+                <filter name="running" string="En cours" domain="[('state', 'in', ('running', 'notice'))]"/>
+                <separator/>
+                <filter name="archived" string="Archivés" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_partner" string="Prestataire" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="cm_contract_action" model="ir.actions.act_window">
+        <field name="name">Contrats de maintenance</field>
+        <field name="res_model">cm.contract</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="cm_contract_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun contrat de maintenance</p>
+            <p>Un contrat couvre plusieurs équipements : prestataire, période, préavis de résiliation,
+                montant et article budgétaire. Depuis Paperless : étiquette « Contrat ».</p>
+        </field>
+    </record>
+
+    <!-- ================================================================== -->
+    <!-- Budget par article budgétaire                                       -->
+    <!-- ================================================================== -->
+    <record id="cm_budget_line_view_list" model="ir.ui.view">
+        <field name="name">cm.budget.line.list</field>
+        <field name="model">cm.budget.line</field>
+        <field name="arch" type="xml">
+            <list class="o_cm_view" string="Suivi budgétaire" editable="bottom"
+                  decoration-danger="state == 'ko'" decoration-warning="state == 'soon'">
+                <header>
+                    <button name="action_cm_import" type="object" string="Importer le budget (Excel)"
+                            class="btn-primary" display="always" groups="conformite_maintenance.group_cm_manager"/>
+                </header>
+                <field name="year" optional="show" options="{'format': false}"/>
+                <field name="account_id" options="{'no_create': True}"/>
+                <field name="label" optional="show"/>
+                <field name="amount_initial" sum="Total"/>
+                <field name="amount_mb1" sum="Total"/>
+                <field name="amount_mb2" sum="Total"/>
+                <field name="amount_adjusted" sum="Total"/>
+                <field name="amount_contracts"/>
+                <field name="amount_repairs"/>
+                <field name="consumed_rate" widget="progressbar" string="Consommation"/>
+                <field name="amount_projection"/>
+                <field name="amount_available"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'ok'"
+                       decoration-warning="state == 'soon'"
+                       decoration-danger="state == 'ko'"/>
+                <button name="action_open_contracts" type="object" icon="fa-file-text-o" title="Contrats"/>
+                <button name="action_open_repairs" type="object" icon="fa-wrench" title="Dépannages"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_budget_line_view_form" model="ir.ui.view">
+        <field name="name">cm.budget.line.form</field>
+        <field name="model">cm.budget.line</field>
+        <field name="arch" type="xml">
+            <form class="o_cm_view" string="Budget de l'article">
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_contracts" type="object" class="oe_stat_button" icon="fa-file-text-o">
+                            <div class="o_stat_info"><span class="o_stat_text">Contrats</span></div>
+                        </button>
+                        <button name="action_open_repairs" type="object" class="oe_stat_button" icon="fa-wrench">
+                            <div class="o_stat_info"><span class="o_stat_text">Dépannages</span></div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="account_id" options="{'no_create': True}"/></h1>
+                        <div><field name="label"/></div>
+                    </div>
+                    <group>
+                        <group string="Budget">
+                            <field name="year" options="{'format': false}"/>
+                            <field name="amount_initial"/>
+                            <field name="amount_mb1"/>
+                            <field name="amount_mb2"/>
+                            <field name="amount_adjusted"/>
+                        </group>
+                        <group string="Consommation">
+                            <field name="amount_contracts"/>
+                            <field name="amount_committed"/>
+                            <field name="amount_invoiced"/>
+                            <field name="amount_projection"/>
+                            <field name="amount_available"/>
+                            <field name="state" widget="badge"
+                                   decoration-success="state == 'ok'"
+                                   decoration-warning="state == 'soon'"
+                                   decoration-danger="state == 'ko'"/>
+                        </group>
+                    </group>
+                    <div class="text-muted small">
+                        Projection = contrats de l'exercice + dépannages engagés et facturés + moyenne mensuelle
+                        des dépannages des 3 exercices précédents pour les mois restants.
+                    </div>
+                    <group string="Notes">
+                        <field name="note" nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_budget_line_view_search" model="ir.ui.view">
+        <field name="name">cm.budget.line.search</field>
+        <field name="model">cm.budget.line</field>
+        <field name="arch" type="xml">
+            <search string="Budget">
+                <field name="account_id"/>
+                <field name="code"/>
+                <field name="year"/>
+                <filter name="this_year" string="Exercice en cours"
+                        domain="[('year', '=', context_today().year)]"/>
+                <group>
+                    <filter name="group_year" string="Exercice" context="{'group_by': 'year'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="cm_budget_line_action" model="ir.actions.act_window">
+        <field name="name">Suivi budgétaire</field>
+        <field name="res_model">cm.budget.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="cm_budget_line_view_search"/>
+        <field name="context">{'search_default_this_year': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun budget pour cet exercice</p>
+            <p>Importez le budget (articles, budget initial, MB1, MB2) avec le modèle Excel :
+                bouton « Importer le budget ». Chaque article devient un compte analytique du plan
+                « Articles budgétaires », à choisir sur les contrats et les dépannages.</p>
+        </field>
+    </record>
+
+    <record id="cm_budget_article_action" model="ir.actions.act_window">
+        <field name="name">Articles budgétaires</field>
+        <field name="res_model">account.analytic.account</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain" eval="[('plan_id', '=', ref('cm_budget_plan'))]"/>
+        <field name="context" eval="{'default_plan_id': ref('cm_budget_plan')}"/>
+    </record>
+
+    <record id="cm_budget_import_view_form" model="ir.ui.view">
+        <field name="name">cm.budget.import.form</field>
+        <field name="model">cm.budget.import</field>
+        <field name="arch" type="xml">
+            <form class="o_cm_view" string="Importer le budget">
+                <group invisible="state != 'draft'">
+                    <div colspan="2" class="text-muted">
+                        Une ligne par article budgétaire. Colonnes reconnues : Article, Libellé, Budget initial,
+                        MB1, MB2 (et Exercice, facultatif). Un nouvel import met à jour les montants sans créer
+                        de doublon : réimportez après chaque modification budgétaire.
+                    </div>
+                    <field name="year" options="{'format': false}"/>
+                    <field name="file" filename="filename"/>
+                    <field name="filename" invisible="1"/>
+                </group>
+                <group invisible="state != 'done'">
+                    <field name="result" nolabel="1" colspan="2"/>
+                </group>
+                <field name="state" invisible="1"/>
+                <footer>
+                    <button name="action_import" type="object" string="Importer" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_template" type="object" string="Télécharger le modèle Excel"
+                            invisible="state != 'draft'"/>
+                    <button name="action_open_budget" type="object" string="Voir le budget" class="btn-primary"
+                            invisible="state != 'done'"/>
+                    <button special="cancel" string="Fermer"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_budget_import_action" model="ir.actions.act_window">
+        <field name="name">Importer le budget</field>
+        <field name="res_model">cm.budget.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- ================================================================== -->
+    <!-- Lignes téléphoniques                                                -->
+    <!-- ================================================================== -->
+    <record id="cm_phone_line_view_list" model="ir.ui.view">
+        <field name="name">cm.phone.line.list</field>
+        <field name="model">cm.phone.line</field>
+        <field name="arch" type="xml">
+            <list class="o_cm_view" string="Lignes téléphoniques">
+                <field name="name"/>
+                <field name="line_type"/>
+                <field name="operator"/>
+                <field name="sim_number" optional="show"/>
+                <field name="customer_number" optional="show"/>
+                <field name="building_id"/>
+                <field name="equipment_ids" widget="many2many_tags" string="Équipements raccordés"/>
+                <field name="category_ids" widget="many2many_tags" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_phone_line_view_form" model="ir.ui.view">
+        <field name="name">cm.phone.line.form</field>
+        <field name="model">cm.phone.line</field>
+        <field name="arch" type="xml">
+            <form class="o_cm_view" string="Ligne téléphonique">
+                <sheet>
+                    <widget name="web_ribbon" title="Archivée" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="N° de ligne"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="line_type" widget="radio" options="{'horizontal': true}"/>
+                            <field name="operator"/>
+                            <field name="sim_number" invisible="line_type != 'gsm'"/>
+                            <field name="customer_number"/>
+                        </group>
+                        <group>
+                            <field name="building_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Équipements raccordés" name="equipments">
+                            <field name="equipment_ids" widget="many2many" options="{'no_create': True}"
+                                   domain="[('building_id', '!=', False)]">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="building_id"/>
+                                    <field name="category_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="note">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_phone_line_view_search" model="ir.ui.view">
+        <field name="name">cm.phone.line.search</field>
+        <field name="model">cm.phone.line</field>
+        <field name="arch" type="xml">
+            <search string="Lignes téléphoniques">
+                <field name="name" string="Numéro, SIM ou n° client"
+                       filter_domain="['|', '|', ('name', 'ilike', self), ('sim_number', 'ilike', self), ('customer_number', 'ilike', self)]"/>
+                <field name="building_id"/>
+                <field name="equipment_ids"/>
+                <field name="category_ids" string="Catégorie d'équipement"/>
+                <filter name="gsm" string="GSM" domain="[('line_type', '=', 'gsm')]"/>
+                <filter name="analog" string="Analogique" domain="[('line_type', '=', 'analog')]"/>
+                <filter name="ip" string="IP" domain="[('line_type', '=', 'ip')]"/>
+                <separator/>
+                <filter name="unused" string="Sans équipement" domain="[('equipment_ids', '=', False)]"/>
+                <filter name="archived" string="Archivées" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_building" string="Bâtiment" context="{'group_by': 'building_id'}"/>
+                    <filter name="group_operator" string="Opérateur" context="{'group_by': 'operator'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="cm_phone_line_action" model="ir.actions.act_window">
+        <field name="name">Lignes téléphoniques</field>
+        <field name="res_model">cm.phone.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="cm_phone_line_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune ligne téléphonique</p>
+            <p>Quelle ligne appelle pour quel équipement : intrusion, incendie, ascenseur…
+                Une ligne peut servir plusieurs équipements du même bâtiment.</p>
+        </field>
+    </record>
+
+    <record id="cm_equipment_missing_line_action" model="ir.actions.act_window">
+        <field name="name">Équipements sans ligne connue</field>
+        <field name="res_model">maintenance.equipment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('building_id', '!=', False), ('cm_missing_line', '=', True)]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('cm_equipment_view_list_line')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('cm_equipment_view_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Tous les équipements concernés ont une ligne</p>
+            <p>Les catégories qui exigent une ligne se règlent dans Configuration › Catégories d'équipement.</p>
+        </field>
+    </record>
+</odoo>

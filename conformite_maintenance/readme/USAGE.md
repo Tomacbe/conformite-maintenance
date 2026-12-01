@@ -13,7 +13,9 @@
 5. **Paperless** : liste avec cases à cocher (états, bâtiments, types de document), statut
    du contrôle et intervention existante. Choisir le contrôle, corriger la date et le
    prochain contrôle, noter le résultat et les remarques du rapport, puis « Rattacher ».
-   « Ignorer (non avenu) » écarte un document, même déjà rattaché.
+   « Ignorer (non avenu) » écarte un document, même déjà rattaché. Un contrat ou une
+   documentation (étiquette Paperless) se rattache à l'équipement : « Rattacher à
+   l'équipement ».
 6. **Remarques** : tableau par état, suivi par prestataire ou par équipement. Pour un
    rapport : cocher les remarques, Imprimer › « Remarques par prestataire » ou « par
    équipement ». « Lever » demande ce qui a été fait et par qui.
@@ -21,3 +23,8 @@
    fiches techniques, mode d'emploi, avec pièce jointe et aperçu.
 8. **Dossier pompier** : bouton « Télécharger le dossier pompier » sur la fiche du bâtiment.
    Chaque dossier généré est gardé dans la discussion du bâtiment.
+9. **Conformité › Rapports au collège** : choisir la période (trimestre écoulé par défaut),
+   écrire au besoin un message au collège, puis « Générer le rapport (PDF) ». La situation
+   en fin de période est comparée à celle de la fin du trimestre précédent. Chaque PDF est
+   gardé dans la discussion du rapport. **Historique de conformité** montre l'état du parc à
+   chaque fin de trimestre (liste, graphique, détail par bâtiment).

@@ -1,9 +1,14 @@
 # Copyright 2026 Commune de Rixensart
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+import base64
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from .cm_equipment_document import DOC_TYPES
 from .cm_paperless import normalize
+
+DOCUMENTATION_TYPES = [item for item in DOC_TYPES if item[0] != "contract"]
 
 
 class CmPaperlessDoctype(models.Model):
@@ -86,6 +91,33 @@ class CmPaperlessDocument(models.Model):
         help="Lue dans Paperless (champ « Date de prestation ») ; modifiable avant rattachement.",
     )
     valid_until_value = fields.Date(string="Valide jusqu'au (Paperless)")
+    tags_value = fields.Char(string="Étiquettes (Paperless)")
+    kind = fields.Selection(
+        [
+            ("control", "Rapport de contrôle"),
+            ("contract", "Contrat"),
+            ("documentation", "Documentation"),
+            ("repair", "Dépannage"),
+        ],
+        string="Nature",
+        default="control",
+        required=True,
+        help="Déduite des étiquettes Paperless (« Contrat », « Documentation », « Dépannage ») ; "
+        "modifiable. Un contrat, une documentation ou un dépannage va sur l'équipement, jamais "
+        "dans une intervention de contrôle.",
+    )
+    documentation_type = fields.Selection(
+        DOCUMENTATION_TYPES,
+        string="Type de documentation",
+        compute="_compute_documentation_type",
+        store=True,
+        readonly=False,
+    )
+    equipment_document_id = fields.Many2one(
+        "cm.equipment.document", string="Document créé", readonly=True
+    )
+    contract_id = fields.Many2one("cm.contract", string="Contrat", readonly=True)
+    repair_id = fields.Many2one("maintenance.request", string="Dépannage", readonly=True)
     state = fields.Selection(
         [
             ("pending", "À lire"),
@@ -150,6 +182,22 @@ class CmPaperlessDocument(models.Model):
         "UNIQUE(paperless_id)", "Ce document Paperless est déjà connu."
     )
 
+    @api.depends("kind", "title", "document_type_name")
+    def _compute_documentation_type(self):
+        keywords = (
+            ("datasheet", ("fiche technique", "datasheet")),
+            ("certificate", ("certificat", "attestation", "déclaration de conformité")),
+            ("manual", ("mode d'emploi", "manuel", "notice", "guide")),
+        )
+        for document in self:
+            if document.kind != "documentation":
+                document.documentation_type = False
+                continue
+            text = normalize(f"{document.title or ''} {document.document_type_name or ''}")
+            document.documentation_type = next(
+                (key for key, words in keywords if any(word in text for word in words)), "manual"
+            )
+
     @api.depends("valid_until_value", "date_value", "created_date", "element_id.control_type_id")
     def _compute_next_date(self):
         for document in self:
@@ -201,6 +249,11 @@ class CmPaperlessDocument(models.Model):
         base = (self.env["cm.paperless"]._cm_param("url") or "").rstrip("/")
         for document in self:
             document.url = f"{base}/documents/{document.paperless_id}/details" if base else False
+
+    @api.onchange("kind")
+    def _onchange_kind(self):
+        if self.kind != "control":
+            self.element_id = False
 
     @api.onchange("building_id")
     def _onchange_building_id(self):
@@ -299,7 +352,10 @@ class CmPaperlessDocument(models.Model):
 
         ``followed`` : type de document suivi (rapport) ; sinon pas d'intervention automatique.
         """
-        for document in self.filtered(lambda d: d.state != "linked" and not d.ignore_manual):
+        pending = self.filtered(lambda d: d.state != "linked" and not d.ignore_manual)
+        pending.filtered(lambda d: d.kind in ("contract", "documentation"))._cm_try_match_equipment_document()
+        pending.filtered(lambda d: d.kind == "repair")._cm_try_match_repair()
+        for document in pending.filtered(lambda d: d.kind == "control"):
             existing = self.env["cm.control"].search(
                 [("paperless_document_id", "=", document.paperless_id)], limit=1
             )
@@ -339,6 +395,227 @@ class CmPaperlessDocument(models.Model):
             document.write(values)
             if element and followed:
                 document._cm_create_control()
+
+    def _cm_try_match_equipment_document(self):
+        """Contrat ou documentation : rattaché à l'équipement reconnu, sinon à choisir à la main."""
+        EquipmentDocument = self.env["cm.equipment.document"]
+        Contract = self.env["cm.contract"].with_context(active_test=False)
+        for document in self:
+            contract = document.kind == "contract" and Contract.search(
+                [("paperless_document_id", "=", document.paperless_id)], limit=1
+            )
+            if contract:
+                document.write({
+                    "state": "linked", "contract_id": contract.id,
+                    "equipment_id": contract.equipment_id.id, "building_id": contract.building_id.id,
+                    "match_note": False,
+                })
+                continue
+            existing = EquipmentDocument.search(
+                [("paperless_document_id", "=", document.paperless_id)], limit=1
+            )
+            if existing:
+                document.write({
+                    "state": "linked", "equipment_document_id": existing.id,
+                    "equipment_id": existing.equipment_id.id, "building_id": existing.building_id.id,
+                    "match_note": False,
+                })
+                continue
+            building = document.building_id or document._cm_find_building()
+            equipment = document.equipment_id or document._cm_find_equipment(building)
+            if equipment and not building:
+                building = equipment.building_id
+            values = {"state": "to_link", "building_id": building.id, "equipment_id": equipment.id,
+                      "element_id": False}
+            if not document.partner_id:
+                values["partner_id"] = document._cm_find_partner().id
+            label = dict(self._fields["kind"].selection)[document.kind]
+            if not equipment:
+                values["match_note"] = _(
+                    "%(kind)s : choisissez l'équipement auquel le rattacher.", kind=label
+                )
+            document.write(values)
+            if equipment:
+                document._cm_create_equipment_document()
+
+    def _cm_create_equipment_document(self):
+        """Crée le contrat ou le document de l'équipement, avec une copie du fichier Paperless."""
+        self.ensure_one()
+        if not self.equipment_id:
+            raise UserError(_("Choisissez l'équipement."))
+        if self.kind == "contract":
+            return self._cm_create_contract()
+        partner = self.partner_id or self._cm_find_partner()
+        values = {
+            "equipment_id": self.equipment_id.id,
+            "doc_type": self.documentation_type or "manual",
+            "name": self.title or _("Document Paperless n° %s", self.paperless_id),
+            "partner_id": partner.commercial_partner_id.id or False,
+            "paperless_document_id": self.paperless_id,
+            "note": _("Importé de Paperless (n° %s).", self.paperless_id),
+        }
+        try:
+            content = self.env["cm.paperless"]._cm_download(self.paperless_id)
+        except UserError:
+            content = False
+        if content:
+            values["file"] = base64.b64encode(content)
+            values["file_name"] = f"{self.title or self.paperless_id}.pdf"
+        equipment_document = self.env["cm.equipment.document"].create(values)
+        commercial = partner.commercial_partner_id
+        if commercial and self.correspondent_paperless_id and not commercial.cm_paperless_correspondent_id:
+            commercial.sudo().cm_paperless_correspondent_id = self.correspondent_paperless_id
+        self.write({
+            "state": "linked",
+            "ignore_manual": False,
+            "partner_id": partner.id or False,
+            "equipment_document_id": equipment_document.id,
+            "building_id": equipment_document.building_id.id,
+            "control_id": False,
+            "element_id": False,
+            "match_note": False,
+        })
+        self.env["cm.paperless"]._cm_safe_write_back(equipment_document)
+        return equipment_document
+
+    # ------------------------------------------------------------------
+    # Contrats de maintenance
+    # ------------------------------------------------------------------
+    def _cm_create_contract(self):
+        """Contrat Paperless : crée le contrat de maintenance (ou y ajoute l'équipement)."""
+        self.ensure_one()
+        if not self.equipment_id:
+            raise UserError(_("Choisissez l'équipement."))
+        partner = self.partner_id or self._cm_find_partner()
+        Contract = self.env["cm.contract"].with_context(active_test=False)
+        contract = Contract.search([("paperless_document_id", "=", self.paperless_id)], limit=1)
+        if contract:
+            contract.equipment_ids = [(4, self.equipment_id.id)]
+        else:
+            contract = Contract.create({
+                "name": self.title or _("Contrat Paperless n° %s", self.paperless_id),
+                "partner_id": partner.commercial_partner_id.id or False,
+                "equipment_ids": [(6, 0, self.equipment_id.ids)],
+                "date_start": self.date_value or self.created_date or False,
+                "date_end": self.valid_until_value or False,
+                "paperless_document_id": self.paperless_id,
+            })
+            self._cm_copy_pdf_to(contract, _("Contrat importé de Paperless (n° %s).", self.paperless_id))
+        commercial = partner.commercial_partner_id
+        if commercial and self.correspondent_paperless_id and not commercial.cm_paperless_correspondent_id:
+            commercial.sudo().cm_paperless_correspondent_id = self.correspondent_paperless_id
+        self.write({
+            "state": "linked", "ignore_manual": False, "partner_id": partner.id or False,
+            "contract_id": contract.id, "building_id": self.equipment_id.building_id.id,
+            "control_id": False, "element_id": False, "equipment_document_id": False,
+            "match_note": False,
+        })
+        self.env["cm.paperless"]._cm_safe_write_back(contract)
+        return contract
+
+    def _cm_copy_pdf_to(self, record, message):
+        """Copie figée du PDF Paperless, jointe à l'enregistrement (pièce jointe principale)."""
+        try:
+            content = self.env["cm.paperless"]._cm_download(self.paperless_id)
+        except UserError as error:
+            record.message_post(body=_("Copie du PDF impossible : %s", error))
+            return False
+        if not content:
+            return False
+        attachment = self.env["ir.attachment"].create({
+            "name": f"{self.title or self.paperless_id}.pdf",
+            "raw": content,
+            "mimetype": "application/pdf",
+            "res_model": record._name,
+            "res_id": record.id,
+        })
+        record.message_post(body=message, attachment_ids=attachment.ids)
+        if not record.message_main_attachment_id:
+            record._message_set_main_attachment_id(attachment, force=True)
+        return attachment
+
+    # ------------------------------------------------------------------
+    # Dépannages : même reconnaissance (prestataire, bâtiment, équipement), jamais un contrôle
+    # ------------------------------------------------------------------
+    def _cm_try_match_repair(self):
+        Request = self.env["maintenance.request"]
+        for document in self:
+            existing = Request.search([("paperless_document_id", "=", document.paperless_id)], limit=1)
+            if existing:
+                document.write({
+                    "state": "linked", "repair_id": existing.id, "equipment_id": existing.equipment_id.id,
+                    "building_id": existing.cm_building_id.id, "element_id": False, "match_note": False,
+                })
+                continue
+            building = document.building_id or document._cm_find_building()
+            equipment = document.equipment_id or document._cm_find_equipment(building)
+            if equipment and not building:
+                building = equipment.building_id
+            if not building:
+                document.write({
+                    "state": "ignored",
+                    "match_note": _("Aucun bâtiment ni équipement reconnu : simple document Paperless."),
+                })
+                continue
+            values = {"state": "to_link", "building_id": building.id, "equipment_id": equipment.id,
+                      "element_id": False}
+            if not document.partner_id:
+                values["partner_id"] = document._cm_find_partner().id
+            if not equipment:
+                values["match_note"] = _("Dépannage : choisissez l'équipement.")
+            document.write(values)
+            if equipment:
+                document._cm_create_repair()
+
+    def _cm_find_repair(self, date):
+        """Dépannage du même équipement le même jour (bon + facture = un seul dépannage)."""
+        return self.env["maintenance.request"].search(
+            [("equipment_id", "=", self.equipment_id.id), ("cm_is_repair", "=", True),
+             ("request_date", "=", date)],
+            limit=1,
+        )
+
+    def _cm_create_repair(self):
+        """Crée (ou complète) le dépannage de l'équipement, avec une copie figée du PDF."""
+        self.ensure_one()
+        if not self.equipment_id:
+            raise UserError(_("Choisissez l'équipement."))
+        date = self.date_value or self.created_date or fields.Date.context_today(self)
+        repair = self._cm_find_repair(date)
+        if not repair:
+            partner = self.partner_id or self._cm_find_partner()
+            repair = self.env["maintenance.request"].create({
+                "name": self.title or _("Dépannage Paperless n° %s", self.paperless_id),
+                "maintenance_type": "corrective",
+                "equipment_id": self.equipment_id.id,
+                "request_date": date,
+                "cm_partner_id": partner.commercial_partner_id.id or False,
+                "cm_source": "paperless",
+                "paperless_document_id": self.paperless_id,
+            })
+        return self._cm_attach_to_repair(repair)
+
+    def _cm_attach_to_repair(self, repair):
+        """Ajoute ce document au dépannage et le marque « Rattaché »."""
+        self.ensure_one()
+        self._cm_copy_pdf_to(repair, _("Document importé de Paperless (n° %s).", self.paperless_id))
+        if not repair.paperless_document_id:
+            repair.paperless_document_id = self.paperless_id
+        partner = self.partner_id or self._cm_find_partner()
+        if partner and not repair.cm_partner_id:
+            repair.cm_partner_id = partner.commercial_partner_id
+        commercial = partner.commercial_partner_id
+        if commercial and self.correspondent_paperless_id and not commercial.cm_paperless_correspondent_id:
+            commercial.sudo().cm_paperless_correspondent_id = self.correspondent_paperless_id
+        self.write({
+            "state": "linked", "ignore_manual": False, "kind": "repair",
+            "partner_id": (repair.cm_partner_id or partner).id or False,
+            "repair_id": repair.id, "equipment_id": repair.equipment_id.id,
+            "building_id": repair.cm_building_id.id, "control_id": False, "element_id": False,
+            "match_note": False,
+        })
+        self.env["cm.paperless"]._cm_safe_write_back(repair)
+        return repair
 
     def _cm_find_intervention(self, date):
         """Intervention à compléter plutôt qu'en créer une nouvelle.
@@ -459,6 +736,40 @@ class CmPaperlessDocument(models.Model):
 
     def action_link(self):
         self.ensure_one()
+        if self.kind == "repair":
+            repair = (
+                self.repair_id if self.state == "linked" and self.repair_id
+                else self._cm_create_repair()
+            )
+            return {
+                "type": "ir.actions.act_window",
+                "res_model": "maintenance.request",
+                "res_id": repair.id,
+                "view_mode": "form",
+                "views": [(self.env.ref("conformite_maintenance.cm_repair_view_form").id, "form")],
+            }
+        if self.kind == "contract":
+            contract = (
+                self.contract_id if self.state == "linked" and self.contract_id
+                else self._cm_create_contract()
+            )
+            return {
+                "type": "ir.actions.act_window",
+                "res_model": "cm.contract",
+                "res_id": contract.id,
+                "view_mode": "form",
+            }
+        if self.kind != "control":
+            equipment_document = (
+                self.equipment_document_id if self.state == "linked" and self.equipment_document_id
+                else self._cm_create_equipment_document()
+            )
+            return {
+                "type": "ir.actions.act_window",
+                "res_model": "cm.equipment.document",
+                "res_id": equipment_document.id,
+                "view_mode": "form",
+            }
         if self.state == "linked" and self.control_id:
             control = self.control_id
         else:
@@ -482,18 +793,47 @@ class CmPaperlessDocument(models.Model):
                 control.paperless_document_id = others[:1].paperless_id or 0
             if control.state == "proposed" and not others and control.source == "paperless":
                 control.state = "cancel"
-        self.write({"state": "ignored", "ignore_manual": True, "control_id": False})
+        # Contrat ou documentation créé automatiquement depuis ce document : retiré.
+        self.equipment_document_id.filtered(
+            lambda d: d.paperless_document_id and d.paperless_document_id in self.mapped("paperless_id")
+        ).sudo().unlink()
+        for document in self.filtered("repair_id"):
+            repair = document.repair_id
+            if repair.paperless_document_id == document.paperless_id:
+                repair.paperless_document_id = 0
+            if repair.cm_source == "paperless" and not repair.cm_line_ids and not (
+                repair.paperless_doc_ids - document
+            ):
+                repair.sudo().unlink()
+            else:
+                repair.message_post(
+                    body=_("Document Paperless n° %s marqué « non avenu ».", document.paperless_id)
+                )
+        for document in self.filtered("contract_id"):
+            contract = document.contract_id
+            if contract.paperless_document_id == document.paperless_id and not contract.repair_count:
+                contract.sudo().unlink()
+        self.write({"state": "ignored", "ignore_manual": True, "control_id": False,
+                    "equipment_document_id": False, "contract_id": False, "repair_id": False})
         return True
 
     def action_link_selected(self):
         """Bouton de la liste : rattache les documents cochés dont le contrôle est choisi."""
-        ready = self.filtered(lambda d: d.state != "linked" and d.element_id)
+        ready = self.filtered(
+            lambda d: d.state != "linked"
+            and (d.equipment_id if d.kind != "control" else d.element_id)
+        )
         for document in ready:
-            document._cm_create_control()
+            if document.kind == "control":
+                document._cm_create_control()
+            elif document.kind == "repair":
+                document._cm_create_repair()
+            else:
+                document._cm_create_equipment_document()
         skipped = len(self) - len(ready)
         message = _("%(done)s document(s) rattaché(s).", done=len(ready))
         if skipped:
-            message += " " + _("%(n)s sans contrôle choisi ou déjà rattaché(s).", n=skipped)
+            message += " " + _("%(n)s sans contrôle (ou équipement) choisi ou déjà rattaché(s).", n=skipped)
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",

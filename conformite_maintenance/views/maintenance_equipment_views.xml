@@ -9,9 +9,10 @@
                 <field name="building_id"/>
                 <field name="cm_quantity"/>
                 <field name="cm_contract_id" invisible="not cm_contract_id"/>
+                <field name="cm_phone_line_id"/>
             </xpath>
             <xpath expr="//notebook" position="inside">
-                <page string="Contrats et documents" name="cm_documents">
+                <page string="Modes d'emploi et documents" name="cm_documents">
                     <field name="cm_document_ids" context="{'default_equipment_id': id}">
                         <list decoration-muted="doc_type == 'contract' and not is_active">
                             <field name="doc_type" widget="badge"
@@ -59,6 +60,8 @@
                 <field name="category_id"/>
                 <field name="cm_quantity"/>
                 <field name="cm_contract_end" optional="show"/>
+                <field name="cm_repair_count_12m" string="Dépannages 12 mois" optional="show"/>
+                <field name="cm_phone_line_id" optional="hide"/>
                 <field name="cm_document_count" optional="show"/>
                 <field name="serial_no" optional="show"/>
             </list>
@@ -74,11 +77,186 @@
                 <field name="name"/>
                 <field name="building_id"/>
                 <field name="category_id"/>
+                <field name="cm_phone_line_id"/>
+                <filter name="missing_line" string="Sans ligne connue" domain="[('cm_missing_line', '=', True)]"/>
                 <group>
                     <filter name="group_category" string="Catégorie" context="{'group_by': 'category_id'}"/>
                     <filter name="group_building" string="Bâtiment" context="{'group_by': 'building_id'}"/>
                 </group>
             </search>
+        </field>
+    </record>
+
+    <!-- Fiche équipement de l'app (maquette, écran 1) : onglets à gauche, fiches à droite -->
+    <record id="cm_equipment_view_form" model="ir.ui.view">
+        <field name="name">maintenance.equipment.form.cm</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="priority">60</field>
+        <field name="arch" type="xml">
+            <form class="o_cm_view o_cm_equipment_sheet" string="Équipement">
+                <header>
+                    <button name="action_cm_new_repair" type="object" string="Enregistrer un dépannage"
+                            class="btn-primary" invisible="not id"
+                            groups="conformite_maintenance.group_cm_agent"/>
+                </header>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <field name="cm_currency_id" invisible="1"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_cm_open_repairs" type="object" class="oe_stat_button" icon="fa-wrench">
+                            <field name="cm_repair_count" widget="statinfo" string="Dépannages"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archivé" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <div class="d-flex flex-wrap gap-2 mb-1">
+                            <field name="category_id" options="{'no_open': True}" placeholder="Catégorie"
+                                   class="o_cm_chip_field"/>
+                        </div>
+                        <h1><field name="name" placeholder="Ex. Centrale intrusion · École du Centre"/></h1>
+                        <div class="text-muted"><field name="cm_location" placeholder="Emplacement (local, étage)"/></div>
+                    </div>
+                    <div class="o_cm_two_cols">
+                        <div class="o_cm_main_col">
+                            <div class="o_cm_kpis">
+                                <div class="o_cm_kpi">
+                                    <span class="o_cm_kpi_label">Dépannages</span>
+                                    <span class="o_cm_kpi_value"><field name="cm_repair_count"/></span>
+                                    <span class="o_cm_kpi_sub">dont <field name="cm_repair_count_12m" class="oe_inline"/> sur 12 mois</span>
+                                </div>
+                                <div class="o_cm_kpi">
+                                    <span class="o_cm_kpi_label">Coût des dépannages (année)</span>
+                                    <span class="o_cm_kpi_value"><field name="cm_repair_cost_year"/></span>
+                                    <span class="o_cm_kpi_sub"><field name="cm_repair_cost_total" class="oe_inline"/> au total</span>
+                                </div>
+                                <div class="o_cm_kpi">
+                                    <span class="o_cm_kpi_label">Ligne téléphonique</span>
+                                    <span class="o_cm_kpi_value o_cm_kpi_small"><field name="cm_phone_line_id" readonly="1"/></span>
+                                    <span class="o_cm_kpi_sub" invisible="cm_phone_line_id or not cm_requires_line">
+                                        <span class="badge text-bg-warning">Sans ligne connue</span></span>
+                                </div>
+                            </div>
+                            <notebook>
+                                <page string="Contrôles" name="cm_elements" invisible="not building_id">
+                                    <field name="cm_element_ids" readonly="1">
+                                        <list>
+                                            <field name="name"/>
+                                            <field name="last_control_date"/>
+                                            <field name="valid_until"/>
+                                            <field name="state" widget="badge"
+                                                   decoration-success="state == 'valid'"
+                                                   decoration-warning="state in ('soon', 'missing')"
+                                                   decoration-danger="state in ('expired', 'ko')"/>
+                                        </list>
+                                    </field>
+                                </page>
+                                <page string="Dépannages" name="cm_repairs">
+                                    <div class="text-muted small mb-2">Un dépannage est compté et chiffré sur
+                                        l'équipement, mais ne vaut pas attestation de conformité.</div>
+                                    <field name="cm_repair_ids" readonly="1"
+                                           context="{'form_view_ref': 'conformite_maintenance.cm_repair_view_form'}">
+                                        <list default_order="request_date desc">
+                                            <field name="request_date" string="Date"/>
+                                            <field name="name" string="Intervention"/>
+                                            <field name="cm_partner_id"/>
+                                            <field name="cm_amount" sum="Total"/>
+                                            <field name="cm_coverage" widget="badge"
+                                                   decoration-success="cm_coverage == 'full'"
+                                                   decoration-info="cm_coverage == 'labour'"
+                                                   decoration-warning="cm_coverage == 'out'"/>
+                                            <field name="currency_id" column_invisible="True"/>
+                                        </list>
+                                    </field>
+                                </page>
+                                <page string="Ligne téléphonique" name="cm_line">
+                                    <group>
+                                        <group>
+                                            <field name="cm_phone_line_id"/>
+                                            <field name="cm_phone_line_type" invisible="not cm_phone_line_id"/>
+                                            <field name="cm_phone_line_shared_ids" widget="many2many_tags"
+                                                   invisible="not cm_phone_line_shared_ids"/>
+                                            <field name="cm_requires_line" invisible="1"/>
+                                        </group>
+                                    </group>
+                                </page>
+                                <page string="Description" name="description">
+                                    <field name="note"/>
+                                </page>
+                            </notebook>
+                        </div>
+                        <div class="o_cm_side">
+                            <div class="o_cm_side_card">
+                                <h2>Équipement</h2>
+                                <group>
+                                    <field name="building_id"/>
+                                    <field name="cm_quantity"/>
+                                    <field name="partner_id" string="Fournisseur"/>
+                                    <field name="model" string="Marque / modèle"/>
+                                    <field name="serial_no"/>
+                                    <field name="effective_date" string="Mise en service"/>
+                                </group>
+                            </div>
+                            <div class="o_cm_side_card">
+                                <h2>Contrat et prestataire</h2>
+                                <group>
+                                    <field name="cm_contract_id" readonly="1"/>
+                                    <field name="cm_contract_partner_id"/>
+                                    <field name="cm_contract_phone" widget="phone" invisible="not cm_contract_phone"/>
+                                    <field name="cm_contract_end"/>
+                                    <field name="cm_contract_notice_date"/>
+                                    <field name="cm_contract_ids" widget="many2many_tags" string="Tous les contrats"/>
+                                </group>
+                            </div>
+                            <div class="o_cm_side_card">
+                                <h2>Modes d'emploi et documents</h2>
+                                <field name="cm_document_ids" context="{'default_equipment_id': id}"
+                                       domain="[('doc_type', '!=', 'contract')]">
+                                    <list>
+                                        <field name="doc_type" widget="badge"/>
+                                        <field name="name"/>
+                                        <field name="file_name" column_invisible="True"/>
+                                        <field name="file" column_invisible="True"/>
+                                        <button name="action_open_file" type="object" icon="fa-eye"
+                                                title="Ouvrir la pièce jointe" invisible="not file or not id"/>
+                                    </list>
+                                </field>
+                            </div>
+                            <div class="o_cm_side_card" groups="conformite_maintenance.group_cm_infra">
+                                <h2>Mémo technique <span class="badge text-bg-light fw-normal">Infrastructure</span></h2>
+                                <field name="cm_memo" placeholder="Codes installateur, procédures (mise hors service d'une zone, échange de batterie…)"/>
+                            </div>
+                            <div class="o_cm_side_card">
+                                <h2>Références pour commander des pièces</h2>
+                                <field name="cm_part_ids" context="{'default_equipment_id': id}">
+                                    <list editable="bottom">
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="name"/>
+                                        <field name="reference"/>
+                                        <field name="size"/>
+                                        <field name="supplier_id" optional="show"/>
+                                    </list>
+                                </field>
+                            </div>
+                        </div>
+                    </div>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_equipment_view_list_line" model="ir.ui.view">
+        <field name="name">maintenance.equipment.list.cm.line</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="priority">60</field>
+        <field name="arch" type="xml">
+            <list class="o_cm_view" string="Équipements sans ligne" editable="bottom" create="0">
+                <field name="name" readonly="1"/>
+                <field name="building_id" readonly="1"/>
+                <field name="category_id" readonly="1"/>
+                <field name="cm_phone_line_id" string="Attribuer une ligne"/>
+            </list>
         </field>
     </record>
 
@@ -91,7 +269,7 @@
         <field name="search_view_id" ref="cm_equipment_view_search"/>
         <field name="view_ids" eval="[(5, 0, 0),
             (0, 0, {'view_mode': 'list', 'view_id': ref('cm_equipment_view_list')}),
-            (0, 0, {'view_mode': 'form', 'view_id': ref('maintenance.hr_equipment_view_form')})]"/>
+            (0, 0, {'view_mode': 'form', 'view_id': ref('cm_equipment_view_form')})]"/>
     </record>
 
     <record id="cm_equipment_category_action" model="ir.actions.act_window">
@@ -108,6 +286,7 @@
             <xpath expr="//sheet" position="inside">
                 <group string="Conformité">
                     <field name="cm_control_type_ids" widget="many2many_tags"/>
+                    <field name="cm_requires_line"/>
                 </group>
             </xpath>
         </field>

@@ -15,6 +15,9 @@
                 <field name="paperless_id" optional="hide"/>
                 <field name="title"/>
                 <field name="document_type_id" optional="show"/>
+                <field name="kind" widget="badge" optional="show"
+                       decoration-info="kind == 'contract'" decoration-muted="kind == 'documentation'"/>
+                <field name="tags_value" optional="hide"/>
                 <field name="document_type_name" optional="hide"/>
                 <field name="correspondent_name" optional="hide"/>
                 <field name="building_value" optional="hide"/>
@@ -37,6 +40,7 @@
                 <field name="existing_control_id" optional="show"/>
                 <field name="match_note" optional="hide"/>
                 <field name="control_id" optional="hide"/>
+                <field name="equipment_document_id" optional="hide"/>
                 <field name="state" widget="badge"
                        decoration-success="state == 'linked'"
                        decoration-warning="state == 'to_link'"
@@ -52,9 +56,13 @@
             <form class="o_cm_view" string="Document Paperless" create="0">
                 <header>
                     <button name="action_link" type="object" string="Rattacher et créer l'intervention" class="btn-primary"
-                            invisible="state != 'to_link'"/>
+                            invisible="state != 'to_link' or kind != 'control'"/>
+                    <button name="action_link" type="object" string="Rattacher à l'équipement" class="btn-primary"
+                            invisible="state != 'to_link' or kind == 'control'"/>
                     <button name="action_link" type="object" string="Ouvrir l'intervention"
                             invisible="state != 'linked' or not control_id"/>
+                    <button name="action_link" type="object" string="Ouvrir le contrat / document"
+                            invisible="state != 'linked' or not equipment_document_id"/>
                     <button name="action_push_remarks" type="object" string="Envoyer les remarques à l'intervention"
                             invisible="state != 'linked' or not remark_line_ids"/>
                     <button name="action_refresh" type="object" string="Relire depuis Paperless"
@@ -76,6 +84,7 @@
                         <group string="Lu dans Paperless">
                             <field name="paperless_id" readonly="1"/>
                             <field name="document_type_name" readonly="1"/>
+                            <field name="tags_value" readonly="1" invisible="not tags_value"/>
                             <field name="correspondent_name" readonly="1"/>
                             <field name="created_date" readonly="1"/>
                             <field name="building_value" readonly="1"/>
@@ -84,18 +93,25 @@
                             <field name="valid_until_value" readonly="1" invisible="not valid_until_value"/>
                         </group>
                         <group string="Rattachement">
+                            <field name="kind" widget="radio" readonly="state == 'linked'"/>
+                            <field name="documentation_type" invisible="kind != 'documentation'" readonly="state == 'linked'"/>
                             <field name="building_id" readonly="state == 'linked'"/>
                             <field name="equipment_id" readonly="state == 'linked'" options="{'no_create': True}"/>
                             <field name="partner_id" readonly="state == 'linked'"
                                    placeholder="Contact Odoo de l'expéditeur…"/>
-                            <field name="element_id" readonly="state == 'linked'" required="state == 'to_link'"
-                                   options="{'no_create': True}"/>
-                            <field name="date_value" readonly="state == 'linked'"/>
-                            <field name="next_date" readonly="state == 'linked'"/>
+                            <field name="element_id" readonly="state == 'linked'"
+                                   required="state == 'to_link' and kind == 'control'"
+                                   invisible="kind != 'control'" options="{'no_create': True}"/>
+                            <field name="date_value" readonly="state == 'linked'" invisible="kind == 'documentation'"
+                                   string="Date (intervention / début du contrat)"/>
+                            <field name="next_date" readonly="state == 'linked'" invisible="kind != 'control'"/>
+                            <field name="valid_until_value" string="Fin du contrat" invisible="kind != 'contract'"
+                                   readonly="state == 'linked'"/>
+                            <field name="equipment_document_id" invisible="not equipment_document_id"/>
                             <field name="control_id" invisible="not control_id"/>
                             <field name="existing_control_id" invisible="control_id or not existing_control_id"/>
                         </group>
-                        <group string="Où en est ce contrôle" invisible="not element_id">
+                        <group string="Où en est ce contrôle" invisible="not element_id or kind != 'control'">
                             <field name="element_state" invisible="1"/>
                             <field name="element_state_label" widget="badge"
                                    decoration-success="element_state == 'valid'"
@@ -106,7 +122,7 @@
                             <field name="element_valid_until"/>
                         </group>
                     </group>
-                    <group string="Ce que dit le rapport">
+                    <group string="Ce que dit le rapport" invisible="kind != 'control'">
                         <field name="result" widget="radio" options="{'horizontal': true}"/>
                     </group>
                     <div class="o_cm_glabel" invisible="result not in ('remarks', 'ko') and not remark_line_ids">
@@ -199,6 +215,10 @@
                 <filter name="to_link" string="À rattacher" domain="[('state', 'in', ('pending', 'to_link'))]"/>
                 <filter name="linked" string="Rattachés" domain="[('state', '=', 'linked')]"/>
                 <filter name="ignored" string="Ignorés" domain="[('state', '=', 'ignored')]"/>
+                <separator/>
+                <filter name="kind_control" string="Rapports de contrôle" domain="[('kind', '=', 'control')]"/>
+                <filter name="kind_contract" string="Contrats" domain="[('kind', '=', 'contract')]"/>
+                <filter name="kind_documentation" string="Documentation" domain="[('kind', '=', 'documentation')]"/>
                 <field name="building_id"/>
                 <field name="equipment_id"/>
                 <field name="element_id"/>
@@ -207,6 +227,7 @@
                     <filter name="group_element" string="Contrôle" context="{'group_by': 'element_id'}"/>
                     <filter name="group_date" string="Date de l'intervention" context="{'group_by': 'date_value:day'}"/>
                     <filter name="group_state" string="État" context="{'group_by': 'state'}"/>
+                    <filter name="group_kind" string="Nature" context="{'group_by': 'kind'}"/>
                     <filter name="group_doctype" string="Type de document" context="{'group_by': 'document_type_id'}"/>
                     <filter name="group_partner" string="Expéditeur" context="{'group_by': 'partner_id'}"/>
                 </group>

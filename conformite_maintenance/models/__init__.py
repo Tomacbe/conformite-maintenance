@@ -13,3 +13,7 @@ from . import cm_pages
 from . import res_partner
 from . import res_users
 from . import cm_equipment_document
+from . import cm_college_report
+from . import cm_contract
+from . import cm_repair
+from . import cm_budget

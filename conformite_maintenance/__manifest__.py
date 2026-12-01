@@ -3,8 +3,9 @@
 {
     "name": "Conformité et maintenance",
     "summary": "Dossier pompier des bâtiments : équipements, contrôles, interventions, "
-    "check-lists, preuves, remarques, intégration Paperless-ngx",
-    "version": "19.0.0.0.12",
+    "check-lists, preuves, remarques, rapport au collège, intégration Paperless-ngx ; "
+    "maintenance : dépannages, contrats, budget par article, lignes téléphoniques",
+    "version": "19.0.0.1.0",
     "category": "Services/Maintenance",
     "website": "https://github.com/Tomacbe/conformite-maintenance",
     "author": "Commune de Rixensart",
@@ -13,7 +14,7 @@
     "development_status": "Alpha",
     "application": True,
     "installable": True,
-    "depends": ["mail", "maintenance"],
+    "depends": ["mail", "maintenance", "analytic"],
     # La lecture et la fusion des PDF passent par odoo.tools.pdf (PyPDF2 ou pypdf selon le serveur).
     "external_dependencies": {"python": ["openpyxl", "requests"]},
     "data": [
@@ -22,6 +23,7 @@
         "data/ir_sequence_data.xml",
         "data/ir_cron_data.xml",
         "data/maintenance_category_data.xml",
+        "data/cm_maintenance_data.xml",
         "data/cm_checklist_data.xml",
         "data/cm_control_type_data.xml",
         "data/cm_building_profile_data.xml",
@@ -29,6 +31,7 @@
         "report/fire_file_report.xml",
         "report/control_sheet_report.xml",
         "report/remark_report.xml",
+        "report/college_report.xml",
         "wizard/cm_patrimoine_import_views.xml",
         "wizard/cm_remark_lift_views.xml",
         "views/cm_control_type_views.xml",
@@ -36,6 +39,7 @@
         "views/cm_building_profile_views.xml",
         "views/cm_building_views.xml",
         "views/maintenance_equipment_views.xml",
+        "views/cm_maintenance_views.xml",
         "views/cm_element_views.xml",
         "views/cm_control_views.xml",
         "views/cm_remark_views.xml",
@@ -43,6 +47,7 @@
         "views/res_partner_views.xml",
         "views/cm_equipment_document_views.xml",
         "views/res_config_settings_views.xml",
+        "views/cm_college_report_views.xml",
         "views/menus.xml",
         "data/cm_home_data.xml",
         "data/cm_upgrade_data.xml",

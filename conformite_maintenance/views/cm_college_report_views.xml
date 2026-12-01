@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Rapport au collège -->
+    <record id="cm_college_report_view_list" model="ir.ui.view">
+        <field name="name">cm.college.report.list</field>
+        <field name="model">cm.college.report</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="rate_start" string="Début (%)"/>
+                <field name="rate_end" string="Fin (%)"/>
+                <field name="rate_delta" decoration-success="rate_delta &gt; 0" decoration-danger="rate_delta &lt; 0"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_college_report_view_form" model="ir.ui.view">
+        <field name="name">cm.college.report.form</field>
+        <field name="model">cm.college.report</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_generate" type="object" string="Générer le rapport (PDF)"
+                            class="btn-primary" invisible="state == 'done'"/>
+                    <button name="action_download" type="object" string="Télécharger le PDF"
+                            class="btn-primary" invisible="state != 'done'"/>
+                    <button name="action_generate" type="object" string="Régénérer"
+                            invisible="state != 'done'"
+                            help="Recalcule avec les données actuelles ; l'ancien PDF reste dans la discussion."/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Rapport de conformité"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="period" widget="radio"/>
+                            <field name="date_from" readonly="period != 'custom'"/>
+                            <field name="date_to" readonly="period != 'custom'"/>
+                        </group>
+                        <group invisible="not snapshot_end_id">
+                            <field name="rate_start"/>
+                            <field name="rate_end"/>
+                            <field name="rate_delta" decoration-success="rate_delta &gt; 0" decoration-danger="rate_delta &lt; 0"/>
+                            <field name="snapshot_start_id"/>
+                            <field name="snapshot_end_id"/>
+                        </group>
+                    </group>
+                    <field name="intro" placeholder="Message au collège (facultatif) : contexte, priorités, décisions ou budgets demandés…"/>
+                    <div class="text-muted mt-3">
+                        Le rapport présente l'état du parc à la fin de la période, comparé à la fin de la
+                        période précédente, sans les pièces justificatives. Chaque PDF généré est gardé
+                        dans la discussion ci-dessous.
+                    </div>
+                    <field name="company_id" invisible="1"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_college_report_action" model="ir.actions.act_window">
+        <field name="name">Rapports au collège</field>
+        <field name="res_model">cm.college.report</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Préparer un rapport au collège</p>
+            <p>Taux de conformité, évolution sur le trimestre, situation par bâtiment, points
+               d'attention et échéances à venir, sans les pièces justificatives.</p>
+        </field>
+    </record>
+
+    <!-- Historique de l'état du parc -->
+    <record id="cm_compliance_snapshot_view_list" model="ir.ui.view">
+        <field name="name">cm.compliance.snapshot.list</field>
+        <field name="model">cm.compliance.snapshot</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="date"/>
+                <field name="origin"/>
+                <field name="method" optional="hide"/>
+                <field name="building_count"/>
+                <field name="applicable_count"/>
+                <field name="ok_count"/>
+                <field name="expired_count"/>
+                <field name="ko_count"/>
+                <field name="missing_count"/>
+                <field name="open_remark_count"/>
+                <field name="late_remark_count" optional="hide"/>
+                <field name="rate"/>
+                <button name="action_open_lines" type="object" string="Par bâtiment" icon="fa-building"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_compliance_snapshot_view_graph" model="ir.ui.view">
+        <field name="name">cm.compliance.snapshot.graph</field>
+        <field name="model">cm.compliance.snapshot</field>
+        <field name="arch" type="xml">
+            <graph type="line" string="Évolution de la conformité">
+                <field name="date" interval="day"/>
+                <field name="rate" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="cm_compliance_snapshot_view_form" model="ir.ui.view">
+        <field name="name">cm.compliance.snapshot.form</field>
+        <field name="model">cm.compliance.snapshot</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0">
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="origin"/>
+                            <field name="method"/>
+                        </group>
+                        <group>
+                            <field name="rate"/>
+                            <field name="ok_count"/>
+                            <field name="applicable_count"/>
+                            <field name="open_remark_count"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <list>
+                            <field name="building_id"/>
+                            <field name="rate"/>
+                            <field name="applicable_count"/>
+                            <field name="valid_count"/>
+                            <field name="soon_count"/>
+                            <field name="expired_count"/>
+                            <field name="ko_count"/>
+                            <field name="missing_count"/>
+                            <field name="na_count" optional="hide"/>
+                            <field name="open_remark_count"/>
+                            <field name="late_remark_count"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_compliance_snapshot_line_view_list" model="ir.ui.view">
+        <field name="name">cm.compliance.snapshot.line.list</field>
+        <field name="model">cm.compliance.snapshot.line</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0">
+                <field name="date"/>
+                <field name="building_id"/>
+                <field name="rate"/>
+                <field name="applicable_count"/>
+                <field name="valid_count"/>
+                <field name="soon_count"/>
+                <field name="expired_count"/>
+                <field name="ko_count"/>
+                <field name="missing_count"/>
+                <field name="open_remark_count"/>
+                <field name="late_remark_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_compliance_snapshot_line_view_search" model="ir.ui.view">
+        <field name="name">cm.compliance.snapshot.line.search</field>
+        <field name="model">cm.compliance.snapshot.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="building_id"/>
+                <group>
+                    <filter name="group_building" string="Bâtiment" context="{'group_by': 'building_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="cm_compliance_snapshot_action" model="ir.actions.act_window">
+        <field name="name">Historique de conformité</field>
+        <field name="res_model">cm.compliance.snapshot</field>
+        <field name="view_mode">list,graph,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">Pas encore d'historique</p>
+            <p>L'état du parc est gardé automatiquement à la fin de chaque trimestre, et à chaque
+               rapport au collège.</p>
+        </field>
+    </record>
+
+    <record id="cm_compliance_snapshot_line_action" model="ir.actions.act_window">
+        <field name="name">Historique par bâtiment</field>
+        <field name="res_model">cm.compliance.snapshot.line</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_group_building': 1}</field>
+    </record>
+</odoo>

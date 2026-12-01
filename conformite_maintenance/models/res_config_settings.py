@@ -46,6 +46,26 @@ class ResConfigSettings(models.TransientModel):
         config_parameter=P + "tag",
         default="Conformité",
     )
+    cm_paperless_tag_contract = fields.Char(
+        string="Étiquette des contrats",
+        config_parameter=P + "tag_contract",
+        default="Contrat",
+        help="Document Paperless portant cette étiquette : contrat de l'équipement, pas un rapport.",
+    )
+    cm_paperless_tag_repair = fields.Char(
+        string="Étiquette des dépannages",
+        config_parameter=P + "tag_repair",
+        default="Dépannage",
+        help="Document Paperless portant cette étiquette : bon de dépannage de l'équipement "
+        "(prestataire, bâtiment, équipement), jamais un contrôle.",
+    )
+    cm_paperless_tag_documentation = fields.Char(
+        string="Étiquette de la documentation",
+        config_parameter=P + "tag_documentation",
+        default="Documentation",
+        help="Document Paperless portant cette étiquette : mode d'emploi, fiche technique, "
+        "certificat… de l'équipement, pas un rapport.",
+    )
     cm_paperless_write_back = fields.Selection(
         [("yes", "Oui"), ("no", "Non")],
         string="Classer le document dans Paperless au rattachement",

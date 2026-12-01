@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_college" model="ir.actions.report">
+        <field name="name">Rapport au collège</field>
+        <field name="model">cm.college.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">conformite_maintenance.report_college</field>
+        <field name="report_file">conformite_maintenance.report_college</field>
+        <field name="print_report_name">object.name</field>
+        <field name="paperformat_id" ref="paperformat_fire_file"/>
+        <field name="binding_model_id" eval="False"/>
+    </record>
+
+    <!-- Évolution : flèche et écart, « mieux » en vert même quand le chiffre baisse. -->
+    <template id="college_delta">
+        <t t-set="better" t-value="(value or 0) * (1 if higher_is_better else -1)"/>
+        <span t-if="value is None" style="color: #8A969C;">–</span>
+        <span t-elif="not value" style="color: #8A969C;">= stable</span>
+        <span t-else="" t-attf-style="color: {{ '#1E7B4A' if better &gt; 0 else '#B3261E' }}; font-weight: bold;">
+            <t t-out="'▲' if value &gt; 0 else '▼'"/>
+            <t t-out="('+' if value &gt; 0 else '') + (('%.1f' % value).replace('.', ',') if points else str(int(value)))"/>
+            <t t-if="points"> pt</t>
+        </span>
+    </template>
+
+    <template id="report_college">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="report">
+                <t t-set="d" t-value="data_by_report[report.id]"/>
+                <t t-set="start" t-value="d['start']"/>
+                <t t-set="end" t-value="d['end']"/>
+                <t t-call="web.basic_layout">
+                    <div class="page" style="font-family: Roboto, Helvetica, Arial, sans-serif; color: #1F2A30; font-size: 12px;">
+                        <!-- En-tête -->
+                        <div style="background: #276577; color: #FFFFFF; padding: 20px 26px;">
+                            <table style="width: 100%;"><tr>
+                                <td>
+                                    <div style="font-size: 12px; letter-spacing: 0.04em;" t-out="(report.company_id.name or '').upper()"/>
+                                    <div style="font-size: 22px; font-weight: bold; margin-top: 6px;">Rapport au collège communal</div>
+                                    <div style="font-size: 15px; margin-top: 2px;">Conformité réglementaire du parc de bâtiments</div>
+                                </td>
+                                <td style="text-align: right; vertical-align: top;">
+                                    <img t-if="report.company_id.logo" t-att-src="image_data_uri(report.company_id.logo)"
+                                         style="max-height: 60px; background: #FFFFFF; padding: 4px; border-radius: 4px;"/>
+                                </td>
+                            </tr></table>
+                            <div style="margin-top: 10px; font-size: 12px;">
+                                Période du <span t-out="report.date_from.strftime('%d/%m/%Y')"/>
+                                au <span t-out="end.date.strftime('%d/%m/%Y')"/>
+                                · comparaison avec la situation au <span t-out="start.date.strftime('%d/%m/%Y')"/>
+                            </div>
+                        </div>
+
+                        <div t-if="report.intro and report.intro != '&lt;p&gt;&lt;br&gt;&lt;/p&gt;'" style="margin: 16px 0 0; padding: 10px 14px; border-left: 4px solid #276577; background: #F4F7F8;">
+                            <t t-out="report.intro"/>
+                        </div>
+
+                        <!-- Indicateurs -->
+                        <h3 style="color: #123E4A; margin-top: 18px; border-bottom: 2px solid #276577; padding-bottom: 4px;">Indicateurs du trimestre</h3>
+                        <table style="width: 100%; border-collapse: separate; border-spacing: 8px 0; margin-left: -8px;">
+                            <tr>
+                                <td style="border: 1px solid #D5DBDE; padding: 10px; width: 25%; vertical-align: top;">
+                                    <div style="color: #4F5B62;">Taux de conformité</div>
+                                    <div style="font-size: 26px; font-weight: bold;"><t t-out="('%.1f' % end.rate).replace('.', ',')"/> %</div>
+                                    <div><t t-call="conformite_maintenance.college_delta"><t t-set="value" t-value="d['delta']['rate']"/><t t-set="higher_is_better" t-value="True"/><t t-set="points" t-value="True"/></t>
+                                        <span style="color: #4F5B62;"> (était <t t-out="('%.1f' % start.rate).replace('.', ',')"/> %)</span></div>
+                                </td>
+                                <td style="border: 1px solid #D5DBDE; padding: 10px; width: 25%; vertical-align: top;">
+                                    <div style="color: #4F5B62;">Contrôles en ordre</div>
+                                    <div style="font-size: 26px; font-weight: bold;"><t t-out="end.ok_count"/> / <t t-out="end.applicable_count"/></div>
+                                    <div><t t-call="conformite_maintenance.college_delta"><t t-set="value" t-value="d['delta']['ok_count']"/><t t-set="higher_is_better" t-value="True"/><t t-set="points" t-value="False"/></t></div>
+                                </td>
+                                <td style="border: 1px solid #D5DBDE; padding: 10px; width: 25%; vertical-align: top;">
+                                    <div style="color: #4F5B62;">À régulariser</div>
+                                    <div style="font-size: 26px; font-weight: bold; color: #B3261E;" t-out="end.expired_count + end.ko_count + end.missing_count"/>
+                                    <div style="color: #4F5B62;">
+                                        <t t-out="end.expired_count"/> expirés ·
+                                        <t t-out="end.ko_count"/> non conformes ·
+                                        <t t-out="end.missing_count"/> manquants
+                                    </div>
+                                    <div><t t-call="conformite_maintenance.college_delta"><t t-set="value" t-value="d['delta']['expired_count'] + d['delta']['ko_count'] + d['delta']['missing_count']"/><t t-set="higher_is_better" t-value="False"/><t t-set="points" t-value="False"/></t></div>
+                                </td>
+                                <td style="border: 1px solid #D5DBDE; padding: 10px; width: 25%; vertical-align: top;">
+                                    <div style="color: #4F5B62;">Remarques ouvertes</div>
+                                    <div style="font-size: 26px; font-weight: bold;" t-out="end.open_remark_count"/>
+                                    <div style="color: #4F5B62;">dont <t t-out="end.late_remark_count"/> en retard</div>
+                                    <div><t t-call="conformite_maintenance.college_delta"><t t-set="value" t-value="d['delta']['open_remark_count']"/><t t-set="higher_is_better" t-value="False"/><t t-set="points" t-value="False"/></t></div>
+                                </td>
+                            </tr>
+                        </table>
+                        <div style="margin-top: 10px; color: #4F5B62;">
+                            Au cours de la période :
+                            <strong t-out="len(d['controls_done'])"/> intervention(s) réalisée(s),
+                            <strong t-out="len(d['new_remarks'])"/> remarque(s) relevée(s),
+                            <strong t-out="len(d['lifted_remarks'])"/> remarque(s) levée(s).
+                            Parc suivi : <t t-out="end.building_count"/> bâtiment(s).
+                        </div>
+
+                        <!-- Par bâtiment -->
+                        <h3 style="color: #123E4A; margin-top: 18px; border-bottom: 2px solid #276577; padding-bottom: 4px;">Situation par bâtiment</h3>
+                        <table class="table table-sm" style="width: 100%; font-size: 11px;">
+                            <thead>
+                                <tr style="background: #EEF3F4;">
+                                    <th>Bâtiment</th>
+                                    <th style="text-align: right;">Conformité</th>
+                                    <th style="text-align: right;">Évolution</th>
+                                    <th style="text-align: right;">En ordre</th>
+                                    <th style="text-align: right;">Expirés</th>
+                                    <th style="text-align: right;">Non conf.</th>
+                                    <th style="text-align: right;">Manquants</th>
+                                    <th style="text-align: right;">Remarques</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="d['rows']" t-as="row" style="page-break-inside: avoid;">
+                                    <t t-set="line" t-value="row['line']"/>
+                                    <td><strong t-out="line.building_id.name"/>
+                                        <span t-if="line.building_id.code" style="color: #8A969C;"> · <t t-out="line.building_id.code"/></span></td>
+                                    <td style="text-align: right;" t-attf-style="text-align: right; font-weight: bold; color: {{ '#1E7B4A' if line.rate &gt;= 90 else ('#B26A00' if line.rate &gt;= 70 else '#B3261E') }};">
+                                        <t t-out="('%.0f' % line.rate)"/> %</td>
+                                    <td style="text-align: right;"><t t-call="conformite_maintenance.college_delta"><t t-set="value" t-value="row['delta']"/><t t-set="higher_is_better" t-value="True"/><t t-set="points" t-value="True"/></t></td>
+                                    <td style="text-align: right;"><t t-out="line.valid_count + line.soon_count"/> / <t t-out="line.applicable_count"/></td>
+                                    <td style="text-align: right;" t-out="line.expired_count or '–'"/>
+                                    <td style="text-align: right;" t-out="line.ko_count or '–'"/>
+                                    <td style="text-align: right;" t-out="line.missing_count or '–'"/>
+                                    <td style="text-align: right;">
+                                        <t t-out="line.open_remark_count or '–'"/>
+                                        <span t-if="line.late_remark_count" style="color: #B3261E;"> (<t t-out="line.late_remark_count"/> en retard)</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Points d'attention -->
+                        <h3 style="color: #123E4A; margin-top: 18px; border-bottom: 2px solid #276577; padding-bottom: 4px;">Points d'attention</h3>
+                        <p t-if="not d['attention']" style="color: #1E7B4A;">Aucun contrôle expiré, non conforme ou manquant.</p>
+                        <table t-else="" class="table table-sm" style="width: 100%; font-size: 11px;">
+                            <thead>
+                                <tr style="background: #EEF3F4;">
+                                    <th>Bâtiment</th><th>Contrôle</th><th>État</th><th>Valide jusqu'au</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="d['attention']" t-as="item" style="page-break-inside: avoid;">
+                                    <td t-out="item['element'].building_id.name"/>
+                                    <td t-out="item['element'].display_name"/>
+                                    <td style="font-weight: bold; color: #B3261E;" t-out="d['state_labels'].get(item['state'])"/>
+                                    <td t-out="item['valid_until'] and item['valid_until'].strftime('%d/%m/%Y') or '–'"/>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <t t-if="d['late_remarks']">
+                            <h4 style="color: #123E4A; margin-top: 14px;">Remarques en retard</h4>
+                            <table class="table table-sm" style="width: 100%; font-size: 11px;">
+                                <thead>
+                                    <tr style="background: #EEF3F4;">
+                                        <th>Bâtiment</th><th>Remarque</th><th>Gravité</th><th>À lever pour</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="d['late_remarks']" t-as="remark" style="page-break-inside: avoid;">
+                                        <td t-out="remark.building_id.name"/>
+                                        <td><t t-out="remark.name"/> <span style="color: #8A969C;">— <t t-out="remark.control_type_id.name"/></span></td>
+                                        <td t-out="dict(remark._fields['priority'].selection).get(remark.priority)"/>
+                                        <td t-out="remark.deadline.strftime('%d/%m/%Y')"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+
+                        <!-- Échéances -->
+                        <h3 style="color: #123E4A; margin-top: 18px; border-bottom: 2px solid #276577; padding-bottom: 4px;">
+                            Échéances du trimestre suivant (jusqu'au <t t-out="d['horizon'].strftime('%d/%m/%Y')"/>)
+                        </h3>
+                        <p t-if="not d['upcoming']" style="color: #4F5B62;">Aucun contrôle n'arrive à échéance.</p>
+                        <table t-else="" class="table table-sm" style="width: 100%; font-size: 11px;">
+                            <thead>
+                                <tr style="background: #EEF3F4;">
+                                    <th>Échéance</th><th>Bâtiment</th><th>Contrôle</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="d['upcoming']" t-as="item" style="page-break-inside: avoid;">
+                                    <td t-out="item['valid_until'].strftime('%d/%m/%Y')"/>
+                                    <td t-out="item['element'].building_id.name"/>
+                                    <td t-out="item['element'].display_name"/>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div style="margin-top: 20px; font-size: 10px; color: #8A969C; border-top: 1px solid #D5DBDE; padding-top: 6px;">
+                            Taux de conformité = contrôles valides ou expirant bientôt / contrôles exigés (hors non applicables).
+                            Les pièces justificatives (rapports, attestations) sont consultables dans l'application et dans les dossiers pompier des bâtiments.
+                            <t t-if="d['rebuilt']"> Une situation passée a été reconstituée à partir des interventions enregistrées.</t>
+                            Généré le <t t-out="today.strftime('%d/%m/%Y')"/>.
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

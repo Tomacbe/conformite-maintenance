@@ -265,18 +265,27 @@ class TestVocabulary(TransactionCase):
         self.assertEqual(action["tag"], "display_notification")
 
     def test_equipment_contract_and_documents(self):
+        """Anciens « contrats » d'équipement → contrats de maintenance (reprise 19.0.0.1.0)."""
         today = fields.Date.context_today(self.boiler)
         Document = self.env["cm.equipment.document"]
         old = Document.create({"equipment_id": self.boiler.id, "name": "Ancien contrat",
-                               "date_end": today - timedelta(days=10)})
+                               "doc_type": "contract", "date_end": today - timedelta(days=10)})
         current = Document.create({"equipment_id": self.boiler.id, "name": "Contrat 2026-2029",
+                                   "doc_type": "contract",
                                    "date_start": today - timedelta(days=30),
                                    "date_end": today + timedelta(days=900), "file": PDF,
                                    "file_name": "contrat.pdf"})
-        Document.create({"equipment_id": self.boiler.id, "doc_type": "manual", "name": "Mode d'emploi"})
+        manual = Document.create({"equipment_id": self.boiler.id, "doc_type": "manual", "name": "Mode d'emploi"})
         self.assertFalse(old.is_active)
-        self.assertEqual(self.boiler.cm_contract_id, current)
-        self.assertEqual(self.boiler.cm_document_count, 3)
-        self.assertEqual(Document.search([("is_active", "=", True), ("equipment_id", "=", self.boiler.id)]), current)
         self.assertEqual(current.file_mimetype, "application/pdf")
         self.assertIn("/file/", current.action_open_file()["url"])
+        contracts = self.env["cm.contract"]._cm_migrate_legacy_contracts()
+        self.assertEqual(len(contracts), 2)
+        self.assertFalse(current.exists(), "L'ancienne fiche est remplacée par le contrat.")
+        self.assertEqual(self.boiler.cm_document_count, 1)
+        self.assertEqual(self.boiler.cm_document_ids, manual)
+        new_current = self.boiler.cm_contract_id
+        self.assertEqual(new_current.name, "Contrat 2026-2029")
+        self.assertEqual(new_current.equipment_ids, self.boiler)
+        self.assertEqual(new_current.message_main_attachment_id.mimetype, "application/pdf")
+        self.assertEqual(len(self.boiler.cm_contract_ids), 2)

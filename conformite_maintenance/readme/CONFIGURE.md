@@ -43,6 +43,12 @@ il est écrit dans Paperless au rattachement.
 
 Classement automatique d'un document lu dans Paperless :
 
+- étiquette **Contrat** (contrat de maintenance) ou **Documentation** (mode d'emploi, fiche
+  technique, certificat) → jamais d'intervention : le document devient un contrat ou un
+  document de l'équipement reconnu (**Rattaché**), ou reste **À rattacher** tant que
+  l'équipement n'est pas choisi. Pour un contrat, « Date de prestation » = début et
+  « Valide jusqu'au » = fin. Les deux étiquettes sont créées par « Envoyer les listes à
+  Paperless » et se renomment dans les réglages ;
 - aucun bâtiment ni équipement reconnu → **Ignoré** (simple document Paperless) ;
 - bâtiment ou équipement reconnu → **À rattacher** (bâtiment et équipement pré-remplis) ;
 - contrôle trouvé (type de contrôle et/ou équipement) et type de document suivi →

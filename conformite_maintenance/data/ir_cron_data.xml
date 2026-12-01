@@ -18,4 +18,14 @@
         <field name="interval_number">15</field>
         <field name="interval_type">minutes</field>
     </record>
+
+    <record id="ir_cron_quarter_close" model="ir.cron">
+        <field name="name">Conformité : état du parc en fin de trimestre</field>
+        <field name="model_id" ref="model_cm_compliance_snapshot"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_quarter_close()</field>
+        <field name="interval_number">3</field>
+        <field name="interval_type">months</field>
+        <field name="nextcall" eval="(DateTime.now().replace(day=1) + relativedelta(months=3 - (DateTime.now().month - 1) % 3)).strftime('%Y-%m-%d 05:00:00')"/>
+    </record>
 </odoo>

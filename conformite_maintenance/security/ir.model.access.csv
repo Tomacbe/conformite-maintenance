@@ -37,3 +37,33 @@ access_cm_paperless_remark_line_agent,cm.paperless.remark.line agent,model_cm_pa
 access_cm_equipment_document_user,cm.equipment.document user,model_cm_equipment_document,group_cm_user,1,0,0,0
 access_cm_equipment_document_agent,cm.equipment.document agent,model_cm_equipment_document,group_cm_agent,1,1,1,0
 access_cm_equipment_document_manager,cm.equipment.document manager,model_cm_equipment_document,group_cm_manager,1,1,1,1
+access_cm_college_report_user,cm.college.report user,model_cm_college_report,group_cm_user,1,0,0,0
+access_cm_college_report_agent,cm.college.report agent,model_cm_college_report,group_cm_agent,1,1,1,0
+access_cm_college_report_manager,cm.college.report manager,model_cm_college_report,group_cm_manager,1,1,1,1
+access_cm_compliance_snapshot_user,cm.compliance.snapshot user,model_cm_compliance_snapshot,group_cm_user,1,0,0,0
+access_cm_compliance_snapshot_agent,cm.compliance.snapshot agent,model_cm_compliance_snapshot,group_cm_agent,1,0,1,0
+access_cm_compliance_snapshot_manager,cm.compliance.snapshot manager,model_cm_compliance_snapshot,group_cm_manager,1,1,1,1
+access_cm_compliance_snapshot_line_user,cm.compliance.snapshot.line user,model_cm_compliance_snapshot_line,group_cm_user,1,0,0,0
+access_cm_compliance_snapshot_line_agent,cm.compliance.snapshot.line agent,model_cm_compliance_snapshot_line,group_cm_agent,1,0,1,0
+access_cm_compliance_snapshot_line_manager,cm.compliance.snapshot.line manager,model_cm_compliance_snapshot_line,group_cm_manager,1,1,1,1
+access_cm_contract_user,cm.contract user,model_cm_contract,group_cm_user,1,0,0,0
+access_cm_contract_agent,cm.contract agent,model_cm_contract,group_cm_agent,1,1,1,0
+access_cm_contract_manager,cm.contract manager,model_cm_contract,group_cm_manager,1,1,1,1
+access_cm_repair_user,maintenance.request cm user,maintenance.model_maintenance_request,group_cm_user,1,0,0,0
+access_cm_repair_agent,maintenance.request cm agent,maintenance.model_maintenance_request,group_cm_agent,1,1,1,0
+access_cm_repair_manager,maintenance.request cm manager,maintenance.model_maintenance_request,group_cm_manager,1,1,1,1
+access_cm_repair_line_user,cm.repair.line user,model_cm_repair_line,group_cm_user,1,0,0,0
+access_cm_repair_line_agent,cm.repair.line agent,model_cm_repair_line,group_cm_agent,1,1,1,1
+access_cm_equipment_part_user,cm.equipment.part user,model_cm_equipment_part,group_cm_user,1,0,0,0
+access_cm_equipment_part_agent,cm.equipment.part agent,model_cm_equipment_part,group_cm_agent,1,1,1,1
+access_cm_phone_line_user,cm.phone.line user,model_cm_phone_line,group_cm_user,1,0,0,0
+access_cm_phone_line_agent,cm.phone.line agent,model_cm_phone_line,group_cm_agent,1,1,1,0
+access_cm_phone_line_manager,cm.phone.line manager,model_cm_phone_line,group_cm_manager,1,1,1,1
+access_cm_budget_line_user,cm.budget.line user,model_cm_budget_line,group_cm_user,1,0,0,0
+access_cm_budget_line_manager,cm.budget.line manager,model_cm_budget_line,group_cm_manager,1,1,1,1
+access_cm_budget_import_manager,cm.budget.import manager,model_cm_budget_import,group_cm_manager,1,1,1,1
+access_cm_analytic_account_user,account.analytic.account cm user,analytic.model_account_analytic_account,group_cm_user,1,0,0,0
+access_cm_analytic_account_manager,account.analytic.account cm manager,analytic.model_account_analytic_account,group_cm_manager,1,1,1,0
+access_cm_analytic_plan_user,account.analytic.plan cm user,analytic.model_account_analytic_plan,group_cm_user,1,0,0,0
+access_cm_analytic_applicability_user,account.analytic.applicability cm user,analytic.model_account_analytic_applicability,group_cm_user,1,0,0,0
+access_cm_analytic_distribution_model_user,account.analytic.distribution.model cm user,analytic.model_account_analytic_distribution_model,group_cm_user,1,0,0,0
