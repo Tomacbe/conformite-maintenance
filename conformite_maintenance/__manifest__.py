@@ -5,7 +5,7 @@
     "summary": "Dossier pompier des bâtiments : équipements, contrôles, interventions, "
     "check-lists, preuves, remarques, rapport au collège, intégration Paperless-ngx ; "
     "maintenance : dépannages, contrats, budget par article, lignes téléphoniques",
-    "version": "19.0.0.1.0",
+    "version": "19.0.0.1.3",
     "category": "Services/Maintenance",
     "website": "https://github.com/Tomacbe/conformite-maintenance",
     "author": "Commune de Rixensart",
@@ -59,9 +59,12 @@
             ("prepend", "conformite_maintenance/static/src/scss/primary_variables.scss"),
         ],
         "web.assets_backend": [
+            "conformite_maintenance/static/lib/mdi/css/materialdesignicons.min.css",
+            "conformite_maintenance/static/src/icons/*",
             "conformite_maintenance/static/src/scss/cm_theme.scss",
             "conformite_maintenance/static/src/pages/*",
             "conformite_maintenance/static/src/preview/*",
+            "conformite_maintenance/static/src/fields/*",
         ],
     },
 }

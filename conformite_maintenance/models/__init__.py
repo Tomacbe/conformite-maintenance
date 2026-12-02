@@ -17,3 +17,4 @@ from . import cm_college_report
 from . import cm_contract
 from . import cm_repair
 from . import cm_budget
+from . import cm_icon

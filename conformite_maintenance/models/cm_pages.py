@@ -187,6 +187,9 @@ class CmBuildingPage(models.Model):
                 {
                     "id": equipment.id,
                     "name": equipment.name,
+                    "icon": equipment.cm_icon,
+                    "state": equipment.cm_state,
+                    "location": equipment.cm_location or "",
                     "category": equipment.category_id.name or "",
                     "quantity": equipment.cm_quantity,
                     "reference": equipment.serial_no or "",
@@ -242,6 +245,7 @@ class CmBuildingPage(models.Model):
                 {
                     "id": equipment.id,
                     "name": equipment.name,
+                    "icon": equipment.cm_icon,
                     "reference": equipment.serial_no or "",
                     "building": equipment.building_id.name,
                     "building_id": equipment.building_id.id,

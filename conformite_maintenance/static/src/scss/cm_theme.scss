@@ -219,39 +219,116 @@ $cm-states: (
         .o_cm_kpi_small { font-size: 16px; }
         .o_cm_kpi_sub { font-size: 13px; color: $cm-muted; }
     }
-    // Deux colonnes qui passent l'une sous l'autre quand la fiche est étroite (chatter à côté)
-    .o_cm_two_cols {
-        display: flex;
-        flex-wrap: wrap;
+    // Fiches d'information sur toute la largeur : deux par ligne, une seule si l'écran est étroit
+    .o_cm_cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(unquote("min(100%, 440px)"), 1fr));
         gap: 16px;
-        align-items: flex-start;
+        margin-bottom: 16px;
+        align-items: start;
     }
-    .o_cm_main_col { flex: 999 1 480px; min-width: 0; }
-    .o_cm_side {
-        flex: 1 1 320px;
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-    }
-    .o_cm_side_card {
+    .o_cm_card {
         background: #fff;
         border: 1px solid $cm-line;
         border-radius: 8px;
-        padding: 14px 16px;
-        > h2 { font-size: 16px; font-weight: 500; margin: 0 0 8px; color: $cm-ink; }
-        .o_group { margin: 0; }
-        // Étiquette au-dessus de la valeur : la valeur garde toute la largeur de la fiche
-        .o_inner_group {
-            margin: 0;
-            display: grid !important;
-            grid-template-columns: minmax(0, 1fr) !important;
-            > .o_wrap_field, > div { display: block !important; width: 100% !important; }
+        padding: 14px 18px;
+        min-width: 0;
+        > h2 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            margin: 0 0 10px;
+            color: $cm-ink;
+            > .fa { color: $cm-teal; }
         }
-        .o_cell { width: 100% !important; max-width: 100% !important; }
-        .o_wrap_label, .o_cell.o_wrap_label {
-            padding-bottom: 0 !important;
-            label { font-weight: 400; color: $cm-muted; font-size: 13px; margin: 6px 0 0; }
-        }
+        .o_group, .o_inner_group { margin: 0; }
+        // Étiquette à gauche, valeur à droite, lignes serrées
+        .o_inner_group > .o_wrap_field, .o_inner_group > div { min-height: 0; }
+        .o_wrap_label label, .o_form_label { font-weight: 400; color: $cm-muted; }
+        .o_field_widget { font-size: 14px; }
+        .o_list_renderer { margin-bottom: 0; }
+    }
+    .o_cm_title_row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        .oe_title { flex: 1 1 auto; min-width: 0; }
     }
 }
+
+// Discussion (chatter) repliée par le bouton « Discussion »
+.o_form_renderer.o_cm_chatter_closed {
+    > .o-mail-Form-chatter,
+    .o-mail-Form-chatter.o-isInFormSheetBg { display: none !important; }
+}
+.o_cm_chatter_toggle { white-space: nowrap; }
+
+// Zone de dépôt : survol pendant un glisser-déposer
+.o_cm_dropzone.o_cm_drop_target { transition: background-color 0.15s, border-color 0.15s; }
+.o_cm_dropzone.o_cm_drag_over,
+.o_cm_dropfield.o_cm_drag_over .o_cm_dropfield_btn {
+    border-color: $cm-teal !important;
+    background: $cm-teal-soft !important;
+}
+.o_cm_dropfield {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    .o_cm_dropfield_btn {
+        border: 1px dashed #8fb3bd;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+// Modes d'emploi et documents d'un équipement : un clic = la visionneuse
+.o_cm_docs_list {
+    border: 1px solid $cm-line;
+    border-radius: 6px;
+    overflow: hidden;
+}
+.o_cm_docs_item {
+    display: flex;
+    align-items: center;
+    & + & { border-top: 1px solid $cm-line; }
+    &:hover { background: #f2f8f9; }
+}
+.o_cm_docs_open {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    color: $cm-ink;
+    > .fa { color: $cm-teal-dark; }
+    &:focus-visible { outline: 2px solid $cm-teal-dark; outline-offset: -2px; }
+}
+.o_cm_docs_name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+}
+.o_cm_docs_type {
+    flex: 0 0 auto;
+    font-size: 12px;
+    padding: 1px 8px;
+    border-radius: 10px;
+    background: #f1f2f4;
+    color: #36444b;
+    &.o_cm_docs_type_contract { background: $cm-teal-soft; color: #1d5a6b; }
+}
+// Discussion repliée : la fiche profite de la largeur libérée
+.o_form_renderer.o_cm_chatter_closed .o_form_sheet_bg > .o_form_sheet { max-width: 1680px; }

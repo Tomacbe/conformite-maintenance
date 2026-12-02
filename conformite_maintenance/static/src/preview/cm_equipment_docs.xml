@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="conformite_maintenance.CmEquipmentDocs">
+        <div class="o_cm_docs">
+            <div t-if="state.loaded and !state.items.length" class="text-muted small mb-2">
+                Aucun mode d'emploi ni document pour cet équipement.
+            </div>
+            <ul t-if="state.items.length" class="o_cm_docs_list list-unstyled mb-2">
+                <li t-foreach="state.items" t-as="item" t-key="item.key" class="o_cm_docs_item">
+                    <button type="button" class="o_cm_docs_open" t-on-click="() => this.open(item)"
+                            t-att-title="item.file ? 'Ouvrir ' + item.name : 'Aucun fichier joint : compléter la fiche'">
+                        <i t-att-class="'fa fa-fw ' + iconClass(item)" aria-hidden="true"/>
+                        <span class="o_cm_docs_name" t-esc="item.name"/>
+                        <span t-att-class="'o_cm_docs_type o_cm_docs_type_' + item.typeKey" t-esc="item.type"/>
+                    </button>
+                    <button type="button" class="btn btn-link btn-sm text-muted o_cm_docs_edit"
+                            title="Modifier la fiche du document" aria-label="Modifier"
+                            t-on-click="() => this.edit(item)">
+                        <i class="fa fa-pencil" aria-hidden="true"/>
+                    </button>
+                </li>
+            </ul>
+            <button t-if="!props.readonly" type="button" class="btn btn-link btn-sm px-0" t-on-click="add">
+                <i class="fa fa-plus me-1" aria-hidden="true"/>Ajouter un mode d'emploi ou un document
+            </button>
+        </div>
+    </t>
+</templates>

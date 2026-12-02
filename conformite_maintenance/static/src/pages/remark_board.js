@@ -1,7 +1,7 @@
 /** @odoo-module **/
 // Copyright 2026 Commune de Rixensart
 // License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-import { Component, onWillStart, useState } from "@odoo/owl";
+import { Component, onWillStart, status, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { openBuildingSheet, openRecord } from "./cm_common";
@@ -18,6 +18,10 @@ export class RemarkBoard extends Component {
     }
 
     async load() {
+        // Fenêtre fermée après avoir quitté l\'écran : rien à recharger.
+        if (status(this) === "destroyed") {
+            return;
+        }
         this.state.data = await this.orm.call("cm.remark", "cm_get_board", [
             Number(this.state.building) || false,
             this.state.origin || false,

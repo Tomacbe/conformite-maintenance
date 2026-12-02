@@ -2,23 +2,30 @@
 <odoo noupdate="1">
     <record id="category_extinguisher" model="maintenance.equipment.category">
         <field name="name">Extincteurs</field>
+        <field name="cm_icon">fire-extinguisher</field>
     </record>
     <record id="category_hose_reel" model="maintenance.equipment.category">
         <field name="name">Dévidoirs</field>
+        <field name="cm_icon">fire-hydrant</field>
     </record>
     <record id="category_fire_detection" model="maintenance.equipment.category">
         <field name="name">Centrales de détection</field>
+        <field name="cm_icon">smoke-detector-variant</field>
     </record>
     <record id="category_emergency_lighting" model="maintenance.equipment.category">
         <field name="name">Blocs autonomes</field>
+        <field name="cm_icon">exit-run</field>
     </record>
     <record id="category_fire_door" model="maintenance.equipment.category">
         <field name="name">Portes coupe-feu</field>
+        <field name="cm_icon">door-closed</field>
     </record>
     <record id="category_lift" model="maintenance.equipment.category">
         <field name="name">Ascenseurs</field>
+        <field name="cm_icon">elevator-passenger</field>
     </record>
     <record id="category_boiler" model="maintenance.equipment.category">
         <field name="name">Chaudières</field>
+        <field name="cm_icon">water-boiler</field>
     </record>
 </odoo>

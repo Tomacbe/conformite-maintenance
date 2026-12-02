@@ -5,6 +5,7 @@
         <field name="model">cm.control</field>
         <field name="arch" type="xml">
             <list class="o_cm_view" string="Interventions" decoration-muted="state == 'cancel'" decoration-info="state == 'proposed'">
+                <field name="cm_icon" string=" " widget="cm_mdi_icon" options="{'size': 'sm'}" class="o_cm_icon_cell" readonly="1" nolabel="1"/>
                 <field name="name"/>
                 <field name="date"/>
                 <field name="building_id"/>
@@ -99,7 +100,7 @@
                     <widget name="cm_attachment_preview" paperless_field="paperless_document_id"/>
                     <div class="o_cm_dropzone" invisible="state == 'done' and message_main_attachment_id">
                         <label for="report_upload" string="Rapport (PDF, photo)"/>
-                        <field name="report_upload" filename="report_upload_name"/>
+                        <field name="report_upload" filename="report_upload_name" widget="cm_dropzone"/>
                         <field name="report_upload_name" invisible="1"/>
                         <div class="text-muted small">
                             Le fichier est joint à la discussion et devient la preuve. Vous pouvez aussi
@@ -129,11 +130,12 @@
                             <field name="checklist_line_ids" readonly="state == 'done'">
                                 <list editable="bottom" create="0" delete="0">
                                     <field name="sequence" column_invisible="True"/>
-                                    <field name="display_type" column_invisible="True"/>
-                                    <field name="name" readonly="1"/>
+                                    <field name="display_type" column_invisible="True" force_save="1"/>
+                                    <field name="name" readonly="1" force_save="1"/>
+                                    <field name="help" column_invisible="True" force_save="1"/>
                                     <field name="answer" widget="radio" options="{'horizontal': true}" invisible="display_type"/>
                                     <field name="comment" invisible="display_type"/>
-                                    <field name="required" column_invisible="True"/>
+                                    <field name="required" column_invisible="True" force_save="1"/>
                                     <field name="remark_id" optional="hide" readonly="1"/>
                                 </list>
                             </field>
@@ -180,7 +182,7 @@
                             <div class="text-muted small">Joint à la discussion de l'intervention (pièce jointe Odoo standard).
                                 Il devient la preuve et remplace l'ancienne, qui reste dans l'historique.</div>
                         </div>
-                        <field name="report_upload" filename="report_upload_name" nolabel="1"/>
+                        <field name="report_upload" filename="report_upload_name" widget="cm_dropzone" nolabel="1"/>
                     </div>
                     <div class="d-flex flex-wrap align-items-center gap-3 mt-2">
                         <div class="flex-grow-1 text-muted small">… ou un document déjà importé de Paperless
@@ -230,11 +232,12 @@
                     <field name="checklist_line_ids">
                         <list editable="bottom" create="0" delete="0">
                             <field name="sequence" column_invisible="True"/>
-                            <field name="display_type" column_invisible="True"/>
-                            <field name="name" readonly="1"/>
+                            <field name="display_type" column_invisible="True" force_save="1"/>
+                            <field name="name" readonly="1" force_save="1"/>
+                            <field name="help" column_invisible="True" force_save="1"/>
                             <field name="answer" widget="radio" options="{'horizontal': true}" invisible="display_type"/>
                             <field name="comment" invisible="display_type"/>
-                            <field name="required" column_invisible="True"/>
+                            <field name="required" column_invisible="True" force_save="1"/>
                         </list>
                     </field>
                 </div>

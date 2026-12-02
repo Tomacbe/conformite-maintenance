@@ -1,13 +1,14 @@
 /** @odoo-module **/
 // Copyright 2026 Commune de Rixensart
 // License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-import { Component, onWillStart, useState } from "@odoo/owl";
+import { Component, onWillStart, status, useState } from "@odoo/owl";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { useFileViewer } from "@web/core/file_viewer/file_viewer_hook";
 import { attachmentFile, paperlessFile } from "../preview/cm_preview_file";
 import { STATE_CLASS, openList, openNewControl, openRecord } from "./cm_common";
+import { HA_STATE_LABEL, haIconClass } from "../icons/cm_mdi";
 
 const STATE_CHOICES = [
     { key: "auto", cls: "o_cm_none", label: "Auto", text: "Calculé (dernière intervention et périodicité)" },
@@ -30,6 +31,8 @@ export class BuildingSheet extends Component {
         this.dialog = useService("dialog");
         this.fileViewer = useFileViewer();
         this.stateClass = STATE_CLASS;
+        this.haIconClass = haIconClass;
+        this.haStateLabel = HA_STATE_LABEL;
         this.stateChoices = STATE_CHOICES;
         const context = this.props.action.context || {};
         this.buildingId = context.active_id || (this.props.action.params || {}).active_id;
@@ -38,6 +41,10 @@ export class BuildingSheet extends Component {
     }
 
     async load() {
+        // Fenêtre fermée après avoir quitté l\'écran : rien à recharger.
+        if (status(this) === "destroyed") {
+            return;
+        }
         this.state.data = await this.orm.call("cm.building", "cm_get_sheet", [this.buildingId]);
     }
 

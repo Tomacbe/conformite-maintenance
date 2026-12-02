@@ -11,7 +11,7 @@
                         bâtiment, Adresse, Code postal, Localité, Section, Usage, Profil, Équipement, Catégorie,
                         Quantité, Référence. Un nouvel import met à jour sans créer de doublon.
                     </div>
-                    <field name="file" filename="filename"/>
+                    <field name="file" filename="filename" widget="cm_dropzone"/>
                     <field name="filename" invisible="1"/>
                     <field name="generate_elements"/>
                 </group>

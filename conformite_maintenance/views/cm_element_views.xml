@@ -6,6 +6,7 @@
         <field name="arch" type="xml">
             <list class="o_cm_view" string="Contrôles" decoration-muted="state == 'na'">
                 <field name="state" column_invisible="True"/>
+                <field name="cm_icon" string=" " widget="cm_mdi_icon" options="{'size': 'sm', 'state_field': 'state'}" class="o_cm_icon_cell" readonly="1" nolabel="1"/>
                 <field name="building_id"/>
                 <field name="name"/>
                 <field name="type_name" optional="hide"/>

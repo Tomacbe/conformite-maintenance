@@ -49,17 +49,15 @@
                             <field name="file_name" invisible="1"/>
                             <field name="file_is_pdf" invisible="1"/>
                             <field name="file_is_image" invisible="1"/>
-                            <field name="file" filename="file_name"/>
+                            <field name="file" filename="file_name" widget="cm_dropzone"/>
                             <field name="paperless_document_id" invisible="not paperless_document_id" readonly="1"/>
                             <field name="paperless_url" widget="url" invisible="not paperless_url"/>
                         </group>
                     </group>
                     <field name="note" placeholder="Fréquence des visites, contenu du contrat, contact…"/>
-                    <!-- Aperçu de la pièce jointe -->
-                    <field name="file" widget="pdf_viewer" readonly="1" nolabel="1" class="o_cm_doc_pdf"
-                           invisible="not file or not file_is_pdf"/>
-                    <field name="file" widget="image" readonly="1" nolabel="1" class="o_cm_doc_img"
-                           invisible="not file or not file_is_image"/>
+                    <!-- Aperçu identique au reste de l'app (preuves, dépannages, contrats) -->
+                    <widget name="cm_attachment_preview" binary_field="file" filename_field="file_name"
+                            paperless_field="paperless_document_id" height="65vh"/>
                 </sheet>
             </form>
         </field>

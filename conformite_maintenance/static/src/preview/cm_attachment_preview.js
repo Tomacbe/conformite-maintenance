@@ -1,7 +1,7 @@
 /** @odoo-module **/
 // Copyright 2026 Commune de Rixensart
 // License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-import { Component, onWillStart, onWillUpdateProps, useState } from "@odoo/owl";
+import { Component, onWillStart, onWillUpdateProps, status, useState } from "@odoo/owl";
 import { useFileViewer } from "@web/core/file_viewer/file_viewer_hook";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
@@ -31,6 +31,8 @@ export class CmAttachmentPreview extends Component {
         paperlessField: { type: String, optional: true },
         paperlessName: { type: String, optional: true },
         relatedField: { type: String, optional: true },
+        binaryField: { type: String, optional: true },
+        filenameField: { type: String, optional: true },
         height: { type: String, optional: true },
     };
 
@@ -69,6 +71,7 @@ export class CmAttachmentPreview extends Component {
             m2oId(data.message_main_attachment_id),
             data.message_attachment_count,
             props.paperlessField ? data[props.paperlessField] : false,
+            props.binaryField ? data[props.binaryField] : false,
         ]);
     }
 
@@ -105,6 +108,9 @@ export class CmAttachmentPreview extends Component {
     }
 
     async load(props) {
+        if (status(this) === "destroyed") {
+            return;
+        }
         this.key = this.computeKey(props);
         if (props.relatedField) {
             this.state.files = await this.loadRelated(props);
@@ -120,14 +126,20 @@ export class CmAttachmentPreview extends Component {
                 [
                     ["res_model", "=", record.resModel],
                     ["res_id", "=", record.resId],
+                    // Champ fichier (ex. pièce jointe d'un mode d'emploi) ou pièces de la discussion
+                    ["res_field", "=", props.binaryField || false],
                 ],
                 ["name", "mimetype", "checksum"],
                 { order: "id desc" }
             );
             const mainId = m2oId(record.data.message_main_attachment_id);
             attachments.sort((a, b) => (b.id === mainId) - (a.id === mainId));
+            // Une pièce jointe de champ fichier porte le nom du champ : on affiche le vrai nom.
+            const fileName = props.filenameField && record.data[props.filenameField];
             for (const attachment of attachments) {
-                const file = attachmentFile(attachment);
+                const file = attachmentFile(
+                    fileName && props.binaryField ? { ...attachment, name: fileName } : attachment
+                );
                 if (file.isViewable) {
                     files.push(file);
                 }
@@ -171,6 +183,8 @@ export const cmAttachmentPreview = {
         paperlessName: attrs.paperless_name,
         height: attrs.height,
         relatedField: attrs.related_field,
+        binaryField: attrs.binary_field,
+        filenameField: attrs.filename_field,
     }),
 };
 

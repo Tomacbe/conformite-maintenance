@@ -54,8 +54,16 @@
                                 </tr>
                                 <tr t-foreach="group.shown" t-as="item" t-key="item.id">
                                     <td class="o_cm_indent">
-                                        <a href="#" class="fw-medium" style="color: #1f2a30;" t-on-click.prevent="() => this.openEquipment(item)" t-esc="item.name"/>
-                                        <div class="o_cm_small" t-esc="item.reference"/>
+                                        <div class="o_cm_eq_cell">
+                                            <span t-att-class="haIconClass(item.icon, item.state, 'sm')" role="img"
+                                                  t-att-title="haStateLabel[item.state]" t-att-aria-label="haStateLabel[item.state]">
+                                                <i t-att-class="'mdi mdi-' + item.icon" aria-hidden="true"/>
+                                            </span>
+                                            <div class="min-w-0">
+                                                <a href="#" class="fw-medium" style="color: #1f2a30;" t-on-click.prevent="() => this.openEquipment(item)" t-esc="item.name"/>
+                                                <div class="o_cm_small" t-esc="item.reference"/>
+                                            </div>
+                                        </div>
                                     </td>
                                     <td><a href="#" t-on-click.prevent="() => this.openBuilding(item.building_id, item.building)" t-esc="item.building"/></td>
                                     <td t-esc="item.quantity"/>

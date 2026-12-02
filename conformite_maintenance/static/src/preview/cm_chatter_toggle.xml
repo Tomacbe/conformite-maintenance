@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="conformite_maintenance.CmChatterToggle">
+        <button t-if="!env.inDialog" type="button" t-ref="root" t-on-click="toggle"
+                t-att-class="'btn btn-sm o_cm_chatter_toggle ' + (state.open ? 'btn-secondary' : 'btn-light')"
+                t-att-title="state.open ? 'Replier la discussion' : 'Afficher la discussion'"
+                t-att-aria-expanded="state.open ? 'true' : 'false'">
+            <i class="fa fa-comments-o me-1" aria-hidden="true"/>
+            Discussion
+            <i t-att-class="'fa ms-1 ' + (state.open ? 'fa-angle-double-right' : 'fa-angle-double-left')" aria-hidden="true"/>
+        </button>
+    </t>
+</templates>

@@ -124,7 +124,18 @@
                                 </thead>
                                 <tbody>
                                     <tr t-foreach="b.equipments" t-as="eq" t-key="eq.id">
-                                        <td><a href="#" t-on-click.prevent="() => this.openEquipment(eq)" t-esc="eq.name"/></td>
+                                        <td>
+                                            <div class="o_cm_eq_cell">
+                                                <span t-att-class="haIconClass(eq.icon, eq.state, 'md')" role="img"
+                                                      t-att-title="haStateLabel[eq.state]" t-att-aria-label="haStateLabel[eq.state]">
+                                                    <i t-att-class="'mdi mdi-' + eq.icon" aria-hidden="true"/>
+                                                </span>
+                                                <div class="min-w-0">
+                                                    <a href="#" class="fw-medium" t-on-click.prevent="() => this.openEquipment(eq)" t-esc="eq.name"/>
+                                                    <div class="o_cm_small" t-if="eq.location" t-esc="eq.location"/>
+                                                </div>
+                                            </div>
+                                        </td>
                                         <td t-esc="eq.category"/>
                                         <td t-esc="eq.quantity"/>
                                         <td>

@@ -86,3 +86,12 @@ class CmControlChecklistLine(models.Model):
     )
     comment = fields.Char(string="Commentaire")
     remark_id = fields.Many2one("cm.remark", string="Remarque", ondelete="set null")
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        # Filet de sécurité : un point arrivé sans libellé (colonne en lecture seule
+        # non renvoyée par le client) ne doit pas bloquer l'enregistrement.
+        for vals in vals_list:
+            if not vals.get("name"):
+                vals["name"] = "Point à vérifier"
+        return super().create(vals_list)

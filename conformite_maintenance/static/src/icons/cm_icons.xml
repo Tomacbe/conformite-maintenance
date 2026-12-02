@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="conformite_maintenance.CmMdiIconField">
+        <span t-if="props.readonly" t-att-class="iconClass" t-att-title="title" role="img"
+              t-att-aria-label="title or icon">
+            <i t-att-class="'mdi mdi-' + icon" aria-hidden="true"/>
+        </span>
+        <button t-else="" type="button" t-att-class="iconClass + ' o_cm_ha_editable'" t-att-title="title"
+                t-att-aria-label="title" t-on-click.stop="openPicker">
+            <i t-att-class="'mdi mdi-' + icon" aria-hidden="true"/>
+            <span class="o_cm_ha_edit_badge" aria-hidden="true"><i class="fa fa-pencil"/></span>
+        </button>
+    </t>
+
+    <t t-name="conformite_maintenance.CmIconPicker">
+        <Dialog title="'Choisir une icône'" size="'lg'" contentClass="'o_cm_icon_picker'">
+            <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+                <input t-ref="search" type="search" class="form-control flex-grow-1" style="max-width: 420px;"
+                       placeholder="Chercher : extincteur, porte, chaudière, door, fan…"
+                       t-on-input="onInput" aria-label="Chercher une icône"/>
+                <button t-if="props.current" type="button" class="btn btn-light"
+                        t-on-click="reset">
+                    <i t-if="props.inherited" t-att-class="'mdi mdi-' + props.inherited + ' me-1'" aria-hidden="true"/>
+                    <t t-esc="props.inheritedLabel or 'Retirer'"/>
+                </button>
+            </div>
+            <div class="small text-muted mb-2">
+                <t t-if="state.query">Résultats</t>
+                <t t-else="">Suggestions pour les bâtiments · tapez un mot pour chercher parmi plus de 7 000 icônes</t>
+            </div>
+            <div class="o_cm_icon_grid" role="listbox" aria-label="Icônes">
+                <button t-foreach="state.results" t-as="icon" t-key="icon" type="button" role="option"
+                        t-att-class="'o_cm_icon_choice' + (icon === props.current ? ' active' : '')"
+                        t-att-aria-selected="icon === props.current ? 'true' : 'false'"
+                        t-att-title="icon" t-on-click="() => this.pick(icon)">
+                    <i t-att-class="'mdi mdi-' + icon" aria-hidden="true"/>
+                    <span t-esc="icon"/>
+                </button>
+                <div t-if="!state.results.length" class="text-muted p-3">Aucune icône trouvée.</div>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-secondary" t-on-click="props.close">Fermer</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

@@ -16,6 +16,7 @@
         </record>
         <record id="category_intrusion" model="maintenance.equipment.category">
             <field name="name">Détection intrusion</field>
+            <field name="cm_icon">shield-home</field>
             <field name="cm_requires_line" eval="True"/>
         </record>
 

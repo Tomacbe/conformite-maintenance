@@ -12,6 +12,7 @@
         <field name="priority">50</field>
         <field name="arch" type="xml">
             <list class="o_cm_view" string="Dépannages" default_order="request_date desc">
+                <field name="cm_icon" string=" " widget="cm_mdi_icon" options="{'size': 'sm'}" class="o_cm_icon_cell" readonly="1" nolabel="1"/>
                 <field name="request_date" string="Date"/>
                 <field name="name" string="Intervention"/>
                 <field name="equipment_id"/>
@@ -131,7 +132,7 @@
                                 <div class="text-muted small">Joint à la discussion du dépannage
                                     (pièce jointe Odoo standard). Vous pouvez aussi le glisser dans la discussion.</div>
                             </div>
-                            <field name="report_upload" filename="report_upload_name" nolabel="1"/>
+                            <field name="report_upload" filename="report_upload_name" widget="cm_dropzone" nolabel="1"/>
                         </div>
                         <div class="d-flex flex-wrap align-items-center gap-3 mt-2">
                             <div class="flex-grow-1 text-muted small">… ou un document Paperless « Dépannage »
@@ -334,7 +335,7 @@
                                 <div class="text-muted small">Joint à la discussion du contrat. Depuis Paperless :
                                     étiquette « Contrat ».</div>
                             </div>
-                            <field name="report_upload" filename="report_upload_name" nolabel="1"/>
+                            <field name="report_upload" filename="report_upload_name" widget="cm_dropzone" nolabel="1"/>
                         </div>
                         <div class="mt-2" invisible="not paperless_url">
                             <field name="paperless_url" widget="url" text="Ouvrir dans Paperless" nolabel="1"/>
@@ -519,7 +520,7 @@
                         de doublon : réimportez après chaque modification budgétaire.
                     </div>
                     <field name="year" options="{'format': false}"/>
-                    <field name="file" filename="filename"/>
+                    <field name="file" filename="filename" widget="cm_dropzone"/>
                     <field name="filename" invisible="1"/>
                 </group>
                 <group invisible="state != 'done'">

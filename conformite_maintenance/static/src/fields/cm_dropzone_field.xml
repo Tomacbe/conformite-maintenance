@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="conformite_maintenance.CmDropzoneField">
+        <div class="o_cm_dropfield" t-ref="root">
+            <t t-if="props.readonly">
+                <a t-if="props.record.resId and props.record.data[props.name]" class="o_form_uri" href="#"
+                   t-on-click.prevent.stop="onFileDownload">
+                    <i class="fa fa-download me-2" aria-hidden="true"/><t t-esc="fileName"/>
+                </a>
+            </t>
+            <t t-else="">
+                <FileUploader acceptedFileExtensions="props.acceptedFileExtensions"
+                              allowedMIMETypes="props.allowedMIMETypes"
+                              onUploaded.bind="update">
+                    <t t-set-slot="toggler">
+                        <button type="button" class="o_cm_dropfield_btn btn btn-light">
+                            <i t-att-class="'fa me-2 ' + (dropState.busy ? 'fa-spinner fa-spin' : 'fa-cloud-upload')" aria-hidden="true"/>
+                            <t t-if="dropState.busy">Chargement…</t>
+                            <t t-elif="fileName"><span class="fw-medium" t-esc="fileName"/></t>
+                            <t t-else="">Glissez le fichier ici ou <u>parcourir</u></t>
+                        </button>
+                    </t>
+                    <button t-if="props.record.data[props.name]" type="button"
+                            class="btn btn-link btn-sm text-muted fa fa-times" title="Retirer"
+                            aria-label="Retirer" t-on-click="() => this.update({})"/>
+                </FileUploader>
+            </t>
+        </div>
+    </t>
+</templates>
